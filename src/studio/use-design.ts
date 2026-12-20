@@ -6,6 +6,12 @@ import { parsePlan } from '../ai/program'
 import { suggest, supports, type Design } from './blueprint'
 import { compose } from './composer'
 
+function reviewRole(files: import('../lib/review').Change[], path: string) {
+  const change = files.find(f => f.filename === path || f.previous_filename === path)
+  return change
+    ? 'PR: ' + change.status + ' +' + change.additions + ' -' + change.deletions
+    : 'Nearby context only'
+}
 type ResponsePlan = { design?: Design; board?: string }
 const cache = new WeakMap<Game['room'], Map<string, ResponsePlan>>()
 export function useDesign(g: Game, previous?: Design) {
@@ -71,7 +77,7 @@ export function useDesign(g: Game, previous?: Design) {
                 .slice(0, 5)
                 .map(s => s.name.slice(0, 32)),
           count: files.length,
-          role: g.sample ? description : undefined,
+          role: g.sample ? description : room.review ? reviewRole(room.review.files, file) : undefined,
           line,
         }))
         const edges = room.edges.map(e => [e.from, e.to])
@@ -98,7 +104,7 @@ export function useDesign(g: Game, previous?: Design) {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
-          signal: AbortSignal.any([op.signal, AbortSignal.timeout(35000)]),
+          signal: AbortSignal.any([op.signal, AbortSignal.timeout(56000)]),
         })
         if (!r.ok || !r.body || !r.headers.get('content-type')?.includes('text/plain'))
           throw Error(r.status === 429 ? 'Rate limit reached. Retry in a minute.' : 'Nebius unavailable.')

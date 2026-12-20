@@ -35,10 +35,18 @@ export async function ask(req: IncomingMessage, res: ServerResponse, config: Con
   res.on('close', () => op.abort())
   res.setHeader('Content-Type', 'text/plain; charset=utf-8')
   try {
-    const signal = AbortSignal.any([op.signal, AbortSignal.timeout(30000)])
+    const signal = AbortSignal.any([op.signal, AbortSignal.timeout(50000)])
     for await (const text of generate(config, input.data, signal)) res.write(text)
     res.end()
-  } catch {
+  } catch (err) {
+    if (op.signal.aborted) return
+    const category =
+      err instanceof Error && /^Nebius returned HTTP [0-9]{3}$/.test(err.message)
+        ? err.message
+        : err instanceof Error
+          ? err.name
+          : 'unavailable'
+    console.warn('Generation failed', category, res.headersSent ? 'during stream' : 'before stream')
     if (!res.headersSent) res.statusCode = 502
     else if (!op.signal.aborted) res.write('\n!interrupted')
     res.end()

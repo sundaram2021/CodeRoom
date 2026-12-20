@@ -68,3 +68,39 @@ test('server validates input, keeps the token private and reassembles streamed c
   empty = true
   assert.deepEqual(await send(data), [502, ''])
 })
+
+test('retry empty or cut-off headers without mixing attempts, fall back when model options are unsupported', async t => {
+  const { generate } = await import('../server/nebius')
+  const program = 'root = Studio("Order", "Follow", [a,b])\na = World("order","web","payment")\nb = Basket()'
+  const token = (content: string) => 'data: ' + JSON.stringify({ choices: [{ delta: { content } }] }) + '\n'
+  const success = () => new Response(token(program) + 'data: [DONE]\n')
+  let calls = 0
+  const responses = [
+    new Response(token('root = Studio("incomplete')),
+    success(),
+    new Response('', { status: 422 }),
+    success(),
+    new Response('data: {"choices":[{"finish_reason":"length"}]}\n'),
+    success(),
+    new Response(token(program) + 'data: {"error":{"code":503}}\n'),
+  ]
+  t.mock.method(globalThis, 'fetch', async (_url: string, init: RequestInit) => {
+    const input = JSON.parse(String(init.body))
+    if (calls === 1) assert.ok(input.max_tokens > 3600)
+    if (calls === 3) assert.equal(input.chat_template_kwargs, undefined)
+    return responses[calls++]!
+  })
+  const run = async () => {
+    const stream = generate(
+      { NEBIUS_OPENUI_API_KEY: 'test' },
+      { nodes: [], edges: [], question: 'Trace', selected: '' },
+      new AbortController().signal,
+    )
+    let result = ''
+    for await (const chunk of stream) result += chunk
+    return result
+  }
+  for (let i = 0; i < 3; i++) assert.equal(await run(), program)
+  await assert.rejects(run())
+  assert.equal(calls, 7)
+})

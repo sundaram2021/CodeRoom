@@ -16,7 +16,9 @@ function apply(game: Game, raw: unknown) {
     if (view.node && !valid(view.node)) throw Error()
     game.inspect(view.node)
   } else if (view.mode === 'trace') {
-    if (!route(game.room, view.from, view.to)[view.step]) throw Error()
+    if (!valid(view.from) || !valid(view.to)) throw Error()
+    const path = route(game.room, view.from, view.to)
+    if (view.step && !path[view.step]) throw Error()
     game.trace(view.from, view.to, false)
     game.seek(view.step)
   } else {

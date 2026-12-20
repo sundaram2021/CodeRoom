@@ -22,10 +22,12 @@ const input = {
   selected: '',
   nodes,
   edges,
+  layer: 'components' as const,
+  itinerary: ['web', 'checkout', 'payment', 'shipping', 'cart', 'email'],
   studio: { mode: 'order' as const, order: true, raft: false },
 }
 let text = ''
-for await (const chunk of generate(config, input, AbortSignal.timeout(45000))) text += chunk
+for await (const chunk of generate(config, input, AbortSignal.timeout(65000))) text += chunk
 const design = compose(text, boutique, question)
 if (!design || design.mode !== 'order') throw Error('No valid checkout workspace returned')
 const result = createParser(studioLibrary.toJSONSchema(), studioLibrary.root).parse(compile(design))

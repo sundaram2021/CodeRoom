@@ -21,7 +21,7 @@ export function packets(host: HTMLElement, routes: Rail[], view: View) {
       const c = image.getContext('2d')!
       const g = c.createRadialGradient(32, 32, 0, 32, 32, 32)
       g.addColorStop(0, '#ffffff')
-      g.addColorStop(0.15, '#fcf6ff')
+      g.addColorStop(0.15, '#fff7dc')
       g.addColorStop(0.21, color)
       g.addColorStop(0.46, color + '77')
       g.addColorStop(1, color + '00')
@@ -51,17 +51,34 @@ export function packets(host: HTMLElement, routes: Rail[], view: View) {
     ctx.clearRect(0, 0, width, height)
     routes.forEach((r, i) => {
       if (!r.moving) return
+      const [x, y, cx, cy, ex, ey] = pos[i]
+      if (r.length > 3.5) {
+        const a = Math.atan2(ey - y, ex - x)
+        const px = 0.25 * (x + 2 * cx + ex),
+          py = 0.25 * (y + 2 * cy + ey)
+        ctx.save()
+        ctx.translate(px, py)
+        ctx.rotate(a)
+        ctx.globalAlpha = r.active ? 1 : 0.75
+        ctx.strokeStyle = r.active ? '#fff0ac' : '#85dad1'
+        ctx.lineWidth = r.active ? 2.3 : 1.5
+        ctx.beginPath()
+        ctx.moveTo(-3, -3.5)
+        ctx.lineTo(1, 0)
+        ctx.lineTo(-3, 3.5)
+        ctx.stroke()
+        ctx.restore()
+      }
       const count = r.active ? Math.ceil(r.rate / 250) : 1
       for (let j = 0; j < count; j++) {
         const t = ((time * (r.active ? 3 : 1.35)) / r.length + i * 0.373 + j / count) % 1,
           s = 1 - t
         const clearance = Math.min(t, s) * r.length
-        if (clearance < 1.15) continue
-        const size = Math.min(50, (r.active ? 36 : 25) * view.zoom)
-        const [x, y, cx, cy, ex, ey] = pos[i]
-        ctx.globalAlpha = Math.min(1, (clearance - 1.15) * 2)
+        if (clearance < 1.36) continue
+        const size = Math.min(50, (r.active ? 36 : 23) * view.zoom)
+        ctx.globalAlpha = Math.min(1, (clearance - 1.36) * 2)
         ctx.drawImage(
-          sprite(r.color),
+          sprite(r.active ? r.color : '#7affdb'),
           s * s * x + 2 * s * t * cx + t * t * ex - size / 2,
           s * s * y + 2 * s * t * cy + t * t * ey - size / 2,
           size,

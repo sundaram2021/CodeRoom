@@ -86,11 +86,22 @@ export function ImportDialog({ imp }: { imp: Importer }) {
         Open local folder
       </button>
       <small>Local files stay in your browser. AI requests are disabled for local folders.</small>
-      <h4>Example room</h4>
+      <h4>Explore a repository</h4>
       <button className="row widget" onClick={imp.reset}>
         <Boxes size={18} />
         GoogleCloudPlatform / microservices-demo
       </button>
+      {['CodeRoom', 'distributed-cache'].map(repo => (
+        <button
+          key={repo}
+          className="row widget"
+          disabled={!!imp.progress}
+          onClick={() => imp.run('sundaram2021/' + repo)}
+        >
+          <GithubMark />
+          sundaram2021 / {repo}
+        </button>
+      ))}
     </Modal>
   )
 }
@@ -98,8 +109,8 @@ export function Help({ close }: { close: () => void }) {
   return (
     <Modal title="Explore your room" close={close}>
       <p>
-        Choose a model to see its dependencies and the files behind them. Trace requests or simulate outages
-        without touching a running system.
+        Enter a component to map files, then open a file to map its functions. Code lens isolates a selection and
+        puts source lines on the map. Play missions without touching a running system.
       </p>
       {[
         'Orbit|Drag background',
@@ -122,8 +133,8 @@ export function Help({ close }: { close: () => void }) {
         )
       })}
       <p>
-        When Nebius is configured, questions about public rooms send the prompt, filenames, component names and
-        links to the model. Source bodies stay in the browser.
+        When Nebius is configured, questions about public rooms send the prompt, filenames, component names,
+        declaration names and links to the model. Source bodies stay in the browser.
       </p>
     </Modal>
   )

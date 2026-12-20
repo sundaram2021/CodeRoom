@@ -32,7 +32,7 @@ part(
   'terminal',
   'Go',
   'frontend/main.go',
-  [-3.05, -0.32],
+  [-3.13, -0.29],
   'Serves the storefront over HTTP. It assembles product, cart and checkout views from downstream calls.',
 )
 part(
@@ -42,17 +42,17 @@ part(
   'core',
   'Go',
   'checkoutservice/main.go',
-  [1.7, 1.35],
+  [1.5, 1.26],
   'Coordinates an order. It reads the cart, gets prices, charges the card, arranges shipping and sends confirmation.',
 )
 part(
   'cart',
   'Cart',
   'service',
-  'stack',
+  'cart',
   'C#',
   'cartservice/src/Startup.cs',
-  [1, -2.15],
+  [1.09, -2.01],
   'Manages cart items for each shopper. The configured Redis store can be replaced with other backends.',
 )
 part(
@@ -62,7 +62,7 @@ part(
   'tower',
   'Go',
   'productcatalogservice/server.go',
-  [-2.4, -4.05],
+  [-2.2, -4.1],
   'Provides the product list, search and product details from a local catalog.',
 )
 part(
@@ -72,7 +72,7 @@ part(
   'vault',
   'Node.js',
   'paymentservice/server.js',
-  [6.38, 1.05],
+  [6.61, 1.37],
   'Simulates credit card charges for checkout. No real payments are processed.',
 )
 part(
@@ -82,7 +82,7 @@ part(
   'box',
   'Go',
   'shippingservice/main.go',
-  [4.64, -0.88],
+  [5.12, -1.16],
   'Produces shipping quotes and simulated tracking identifiers for orders.',
 )
 part(
@@ -92,7 +92,7 @@ part(
   'chip',
   'Node.js',
   'currencyservice/server.js',
-  [-1.5, 2.35],
+  [-1.87, 2.62],
   'Lists supported currencies and converts prices between them.',
 )
 part(
@@ -102,7 +102,7 @@ part(
   'mail',
   'Python',
   'emailservice/email_server.py',
-  [4.13, 3.55],
+  [4.06, 3.96],
   'Receives order confirmations and renders email templates for customers.',
 )
 part(
@@ -112,17 +112,17 @@ part(
   'antenna',
   'Python',
   'recommendationservice/recommendation_server.py',
-  [-5.85, -2.38],
+  [-6.25, -2.69],
   'Fetches the catalog and chooses products for the shopper to discover.',
 )
 part(
   'ads',
   'Ad service',
   'service',
-  'stack',
+  'billboard',
   'Java',
   'adservice/src/main/java/hipstershop/AdService.java',
-  [-6.38, 1.22],
+  [-6.78, 1.25],
   'Returns advertisements selected using contextual keys supplied by the storefront.',
 )
 part(
@@ -132,7 +132,7 @@ part(
   'bot',
   'Python',
   'shoppingassistantservice/shoppingassistantservice.py',
-  [-4.25, 3.65],
+  [-5.03, 4.18],
   'Optional shopping assistant reached through the storefront when the feature is enabled.',
 )
 part(
@@ -142,7 +142,7 @@ part(
   'cache',
   'Redis',
   'cartservice/src/Startup.cs',
-  [4.22, -3.44],
+  [4.19, -4.24],
   'Stores cart state when REDIS_ADDR is configured. The source link points to the storage selection logic.',
 )
 const edges: Link[] = []

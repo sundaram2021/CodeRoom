@@ -1,7 +1,7 @@
 import { Play, Pause, SkipForward, RotateCcw, ArrowDown, OctagonAlert, Check } from 'lucide-react'
 import { SymbolIcon } from './symbol'
 import { IconButton } from './icon-button'
-import { Evidence } from './explorer'
+import { Evidence } from './evidence'
 import type { Game } from '../hooks/use-playground'
 import { LoadTest } from './load-test'
 import { walk } from '../graph/paths'
@@ -25,7 +25,10 @@ export function Trace({ g }: { g: Game }) {
   }
   return (
     <>
-      <p>Follow a request along the shortest directed path. Select a destination on the map.</p>
+      <p>
+        {room.layer ? 'Trace a static reference.' : 'Follow a request along the shortest directed path.'} Select a
+        destination on the map.
+      </p>
       {select('From', start, a => g.trace(a, end, false))}
       {select('To', end, b => g.trace(start, b, false))}
       {path.length < 2 ? (
@@ -91,7 +94,10 @@ export function Trace({ g }: { g: Game }) {
               </div>
             )
           })}
-          <LoadTest g={g} />
+          <button className="secondary wide" onClick={() => g.teach(start, end)}>
+            Play guided tour
+          </button>
+          {!room.layer && <LoadTest g={g} />}
         </>
       )}
       {g.sample && (

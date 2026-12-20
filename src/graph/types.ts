@@ -13,6 +13,8 @@ export type Shape =
   | 'mail'
   | 'box'
   | 'bot'
+  | 'cart'
+  | 'billboard'
 export type Position = [number, number]
 export interface Part {
   id: string
@@ -24,6 +26,9 @@ export interface Part {
   file: string
   files: string[]
   at?: Position
+  count?: number
+  line?: number
+  end?: number
 }
 export interface Link {
   from: string
@@ -34,6 +39,8 @@ export interface Link {
 }
 export interface Room {
   repo: string
+  layer?: Layer
+  parent?: string
   branch: string
   sha: string
   nodes: Part[]
@@ -43,10 +50,11 @@ export interface Room {
   local?: boolean
   texts?: Map<string, string>
 }
-export type Mode = 'explore' | 'trace' | 'simulate'
+export type Mode = 'explore' | 'trace' | 'simulate' | 'missions'
 export interface FileInfo {
   path: string
   text?: string
   size?: number
 }
 export type Progress = (value: string) => void
+export type Layer = 'files' | 'symbols'

@@ -7,10 +7,10 @@ export function floorPoint([x, y]: Position) {
   const d = y / Math.sin(pitch)
   return new T.Vector3(x * Math.cos(angle) + d * Math.sin(angle), 0, d * Math.cos(angle) - x * Math.sin(angle))
 }
-export type Movement = 'in' | 'out' | 'reset' | 'left' | 'right' | 'overhead' | 'focus' | 'fit'
+export type Movement = 'in' | 'out' | 'reset' | 'left' | 'right' | 'overhead' | 'focus' | 'fit' | 'follow'
 export function makeView(positions: Record<string, Position>) {
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 300)
-  const space = bounds(positions)
+  let space = bounds(positions)
   const home = floorPoint([space.x, space.y])
   let width = 1,
     height = 1,
@@ -32,8 +32,8 @@ export function makeView(positions: Record<string, Position>) {
     const mini = h < 460
     const left = portrait ? 6 : 24,
       right = portrait ? 6 : 61
-    const top = mini ? 52 : h < 700 ? 64 : 74,
-      bottom = mini ? 79 : portrait ? 172 : h < 700 ? 133 : 153
+    const top = mini ? 52 : h < 700 ? 72 : 89,
+      bottom = mini ? 79 : portrait ? 177 : h < 700 ? 138 : 161
     const vw = Math.max(100, w - left - right),
       vh = Math.max(100, h - top - bottom)
     const scale = Math.max(space.width / vw, space.height / vh)
@@ -44,11 +44,24 @@ export function makeView(positions: Record<string, Position>) {
     camera.bottom = -camera.top
     apply()
   }
+  let flight: { time: number; from: T.Vector3; to: T.Vector3; zoom: number; end: number } | undefined
+  function travel(time: number) {
+    if (!flight) return false
+    const p = T.MathUtils.clamp((time - flight.time) / 690, 0, 1)
+    const u = p * p * (3 - 2 * p)
+    target.lerpVectors(flight.from, flight.to, u)
+    zoom = T.MathUtils.lerp(flight.zoom, flight.end, u) - Math.sin(Math.PI * u) * 0.14
+    if (p >= 1) flight = undefined
+    apply()
+    return true
+  }
   function magnify(n: number) {
+    flight = undefined
     zoom = T.MathUtils.clamp(zoom * n, 0.38, 4)
     apply()
   }
   function orbit(x: number, y: number) {
+    flight = undefined
     yaw -= x * 0.006
     tilt = T.MathUtils.clamp(tilt + y * 0.005, 0.25, 1.49)
     apply()
@@ -58,16 +71,24 @@ export function makeView(positions: Record<string, Position>) {
     return new T.Vector3(-x * s, 0, (-y * s) / Math.sin(tilt)).applyAxisAngle(new T.Vector3(0, 1, 0), yaw)
   }
   function pan(x: number, y: number) {
+    flight = undefined
     target.add(delta(x, y))
     target.clampLength(0, 50)
     apply()
   }
-  function control(cmd: Movement, id?: string) {
+  function control(cmd: Movement, location?: T.Vector3, instant = false) {
+    flight = undefined
     if (cmd === 'in' || cmd === 'out') return magnify(cmd === 'in' ? 1.2 : 1 / 1.2)
-    if (cmd === 'focus' && id && positions[id]) {
-      target.copy(floorPoint(positions[id]))
-      target.y = 0.7
-      zoom = 1.65
+    if ((cmd === 'focus' || cmd === 'follow') && location) {
+      const end = cmd === 'focus' ? 1.65 : 1.44
+      const to = location.clone()
+      to.y = 0.67
+      if (!instant) {
+        flight = { time: performance.now(), from: target.clone(), to, zoom, end }
+        return
+      }
+      target.copy(to)
+      zoom = end
     }
     if (cmd === 'reset' || cmd === 'fit') {
       target.copy(home)
@@ -88,6 +109,16 @@ export function makeView(positions: Record<string, Position>) {
   }
   return {
     camera,
+    frame(pos: Record<string, Position>) {
+      space = bounds(pos)
+      home.copy(floorPoint([space.x, space.y]))
+      control('fit')
+      resize(width, height)
+    },
+    travel,
+    get flying() {
+      return !!flight
+    },
     control,
     delta,
     orbit,

@@ -1,5 +1,7 @@
 import {
   Monitor,
+  ShoppingCart,
+  Presentation,
   Server,
   Database,
   Cpu,
@@ -28,6 +30,8 @@ const icons: Record<Shape, LucideIcon> = {
   mail: Mail,
   box: Package,
   bot: Bot,
+  cart: ShoppingCart,
+  billboard: Presentation,
 }
 export function SymbolIcon({ node, size = 16 }: { node: Part; size?: number }) {
   const Icon = icons[node.shape]

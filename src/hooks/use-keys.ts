@@ -14,8 +14,10 @@ export function useKeys(g: Game) {
           document.activeElement.blur()
           return
         }
-        if (g.question) g.ask('')
+        if (g.layers.error || g.layers.pending) g.layers.cancel()
+        else if (g.question) g.ask('')
         else if (g.mode !== 'explore' || g.selected) g.inspect('')
+        else if (g.room.layer) g.layers.back()
         else g.show(!g.panel)
         return
       }

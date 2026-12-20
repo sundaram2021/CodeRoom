@@ -1,6 +1,10 @@
 import { impact, incoming, longest, route } from '../graph/paths'
 import type { Room } from '../graph/types'
 export const signature = {
+  Tour: 2,
+  Challenge: 2,
+  Dive: 1,
+  ImpactQuiz: 1,
   Inspect: 1,
   Connections: 1,
   TracePath: 2,
@@ -10,7 +14,7 @@ export const signature = {
   LoadTest: 2,
 } as const
 export type Widget = keyof typeof signature
-type Call = [Widget, string, string?]
+type Call = [Widget, string, string?, string[]?]
 export function program(title: string, summary: string, calls: Call[]) {
   const labels = calls.map((_, i) => 'card' + i)
   const root =
@@ -42,12 +46,23 @@ export function parsePlan(text: string, ids: string[], edges: string[][]) {
       if (!m || !Object.hasOwn(signature, m[1])) continue
       const kind = m[1] as Widget
       const args = JSON.parse('[' + m[2] + ']')
+      const notes = kind === 'Tour' && args.length === 3 ? args.pop() : undefined
       if (args.length !== signature[kind] || !args.every((x: string) => ids.includes(x))) continue
-      if (kind === 'TracePath' || kind === 'LoadTest') {
+      if (kind === 'ImpactQuiz' && !edges.some(e => e[1] === args[0])) continue
+      if (['TracePath', 'LoadTest', 'Tour', 'Challenge'].includes(kind)) {
         const reachable = new Set([args[0]])
         for (const id of reachable) for (const [a, b] of edges) if (a === id) reachable.add(b)
         if (!reachable.has(args[1]) || args[0] === args[1]) continue
       }
+      if (Array.isArray(notes))
+        args.push(
+          notes
+            .filter(
+              (s: unknown) =>
+                typeof s === 'string' && s.length <= 240 && ids.includes(s.split('|')[0]) && s.includes('|'),
+            )
+            .slice(0, 24),
+        )
       widgets.push([kind, ...args] as Call)
     }
     return widgets.length ? program(title.slice(0, 70), summary.slice(0, 420), widgets) : ''
@@ -73,6 +88,27 @@ export function localPlan(room: Room, q: string, selected: string) {
   const first = matches[0]?.n ?? nodes.find(n => n.id === selected) ?? busy
   const id = first.id
   const other = matches[1]?.n.id
+  if (/mission|quiz|challenge|teach|tour|learn|walk me/.test(query)) {
+    if (/impact|fail|depend|blast/.test(query) && incoming(room, id).length)
+      return program('Predict the impact', 'Pick every node that relies on ' + first.name + '.', [
+        ['ImpactQuiz', id],
+        ['Dive', id],
+      ])
+    const path = other ? route(room, id, other) : longest(room, matches.length || selected ? id : undefined)
+    if (path.length > 1) {
+      const a = path[0],
+        b = path.at(-1)!
+      return program('Explore the path', 'Follow the source references. Then try the route on your own.', [
+        ['Tour', a, b],
+        ['Challenge', a, b],
+        ['Dive', path[1]],
+      ])
+    }
+    return program('Explore the code', 'No longer path found. Start with the source.', [
+      ['Dive', id],
+      ['Connections', id],
+    ])
+  }
   if (/fail|down|blast|risk|break|outage|impact|unavailable/.test(query)) {
     return program(
       first.name + ' outage',
@@ -109,7 +145,7 @@ export function localPlan(room: Room, q: string, selected: string) {
   }
   if (matches.length || selected)
     return program(first.name, first.description, [
-      ['Inspect', id],
+      ['Dive', id],
       ['Connections', id],
       ['Source', id],
       ['Outage', id],

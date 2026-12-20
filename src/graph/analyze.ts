@@ -11,15 +11,31 @@ function resolve(path: string) {
 }
 const canonical = (x: string) => x.toLowerCase().replace(/[^a-z0-9]/g, '')
 const clean = (s: string) => s.replace(/\.[a-z]{1,5}$/i, '')
-export function analyze(files: FileInfo[], info: Pick<Room, 'repo' | 'sha' | 'branch' | 'local'>): Room {
-  const groups = clusters(files)
+export function analyze(
+  files: FileInfo[],
+  info: Pick<Room, 'repo' | 'sha' | 'branch' | 'local'>,
+  byFile = false,
+): Room {
+  const groups: [string, FileInfo[]][] = byFile
+    ? files.map(f => [f.path.split('/').at(-1)!, [f]])
+    : clusters(files)
   const nodes = groups.map(component)
   const owners = new Map(nodes.flatMap(n => n.files.map(f => [clean(f), n.id] as const)))
   const names = new Map(nodes.map(n => [canonical(n.name), n.id]))
+  const classes = new Map<string, string>()
+  if (byFile)
+    for (const [index, n] of nodes.entries()) {
+      names.set(canonical(clean(n.name)), n.id)
+      for (const [, c] of (groups[index][1][0].text ?? '').matchAll(
+        /(?:^|\s)(?:class|interface|struct)\s+(\w+)/gm,
+      ))
+        classes.set(c, classes.has(c) ? '' : n.id)
+    }
   const symbols = goSymbols(groups, nodes)
   const links = new Map<string, Link>()
   const read = new Set<string>()
   function match(ref: string, path: string) {
+    if (path.endsWith('.go') && byFile) return
     const base = ref.startsWith('.') ? resolve(path.slice(0, path.lastIndexOf('/') + 1) + ref) : ref
     const exact = owners.get(clean(base)) ?? owners.get(base + '/index') ?? owners.get(base + '/__init__')
     if (exact) return exact
@@ -41,6 +57,7 @@ export function analyze(files: FileInfo[], info: Pick<Room, 'repo' | 'sha' | 'br
       let goBlock = false
       text.split('\n').forEach((line, j) => {
         if (/^\s*(\/\/|#|\*)/.test(line)) return
+        if (/\.tsx?$/.test(path) && /^\s*(?:import|export)\s+type\b/.test(line)) return
         if (path.endsWith('.go') && /^\s*import\s*\(/.test(line)) goBlock = true
         if (/^\s*\)/.test(line)) goBlock = false
         function add(to: string | undefined, proof: string) {
@@ -48,7 +65,12 @@ export function analyze(files: FileInfo[], info: Pick<Room, 'repo' | 'sha' | 'br
           links.set(from + '>' + to, { from, to, path, line: j + 1, proof })
         }
         symbols(path, line, add)
-        if (goBlock || /\b(import|from|require|export|using|use|mod|include)\b/.test(line)) {
+        if (byFile && /\.(?:cs|java|kt)$/.test(path))
+          for (const [word] of line.matchAll(/\b[A-Z]\w*\b/g)) add(classes.get(word), 'Type reference · ' + word)
+        if (
+          !path.endsWith('.sh') &&
+          (goBlock || /\b(import|from|require|export|using|use|mod|include)\b/.test(line))
+        ) {
           const refs = [...line.matchAll(/["']([@\w.\-/]+)["']/g)].map(m => m[1])
           const bare = line.match(/^\s*(?:pub )?(?:import|from|using|use|mod)\s+([.\w:]+)/)
           if (bare) refs.push(bare[1].replaceAll('::', '/'))
@@ -62,7 +84,7 @@ export function analyze(files: FileInfo[], info: Pick<Room, 'repo' | 'sha' | 'br
       })
     }
   })
-  const texts = new Map(files.filter(f => f.text).map(f => [f.path, f.text!]))
+  const texts = new Map(files.filter(f => f.text !== undefined).map(f => [f.path, f.text!]))
   return {
     ...info,
     texts,

@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Renderer } from '@openuidev/react-lang'
 import type { Game } from '../hooks/use-playground'
-import { Controls, library } from './library'
+import { library } from './library'
+import { Controls } from './controls'
+import { outline } from '../graph/outline'
 import { localPlan, parsePlan } from './program'
+
+const answers = new WeakMap<Game['room'], Map<string, string>>()
 
 export function Answer({ g }: { g: Game }) {
   const { room, question, selected } = g
@@ -10,12 +14,29 @@ export function Answer({ g }: { g: Game }) {
   const [state, status] = useState('Building controls…')
   useEffect(() => {
     const op = new AbortController()
-    const nodes = room.nodes.map(({ id, name, language, kind, file }) => ({
+    const cache = answers.get(room) ?? new Map<string, string>()
+    const key = JSON.stringify([question, selected])
+    const cached = cache.get(key)
+    if (cached) {
+      set(cached)
+      status('Nebius · OpenUI')
+      return
+    }
+    const nodes = room.nodes.map(({ id, name, language, kind, file, description, files, line }) => ({
       id,
       name: name.slice(0, 80),
       language,
       kind,
       file: file.slice(0, 160),
+      declarations:
+        room.local || line
+          ? []
+          : outline(room.texts?.get(file) ?? '', file)
+              .slice(0, 5)
+              .map(s => s.name.slice(0, 32)),
+      count: files.length,
+      role: g.sample ? description : undefined,
+      line,
     }))
     const edges = room.edges.map(e => [e.from, e.to])
     async function run() {
@@ -24,7 +45,7 @@ export function Answer({ g }: { g: Game }) {
         const r = await fetch('/api/ask', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ question, selected, nodes, edges }),
+          body: JSON.stringify({ question, selected, nodes, edges, layer: room.layer ?? 'components' }),
           signal: AbortSignal.any([op.signal, AbortSignal.timeout(35000)]),
         })
         if (!r.ok || !r.body || !r.headers.get('content-type')?.includes('text/plain'))
@@ -48,6 +69,9 @@ export function Answer({ g }: { g: Game }) {
           }
         }
         if (!last) throw Error('Invalid model response')
+        if (cache.size >= 12) cache.delete(cache.keys().next().value!)
+        cache.set(key, last)
+        answers.set(room, cache)
         status('Nebius · OpenUI')
       } catch (e) {
         if (op.signal.aborted) return

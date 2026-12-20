@@ -1,12 +1,12 @@
 import * as T from 'three'
 export function lights(scene: T.Scene) {
-  const key = new T.DirectionalLight(0xfff7f2, 2.27)
+  const key = new T.DirectionalLight(0xffe8bf, 2.04)
   key.position.set(-4, 8, 4)
-  const fill = new T.DirectionalLight(0x9dbaff, 1.04)
+  const fill = new T.DirectionalLight(0x9ce1ef, 1.18)
   fill.position.set(6, 4, 1)
-  const rim = new T.DirectionalLight(0xad98ff, 1.7)
+  const rim = new T.DirectionalLight(0x7affec, 1.83)
   rim.position.set(-3, 4, -6)
-  scene.add(new T.HemisphereLight(0xe9edff, 0x8471c4, 1.21), key, fill, rim)
+  scene.add(new T.HemisphereLight(0xdaf3ff, 0x48676c, 1.19), key, fill, rim)
 }
 export function grid() {
   const mat = new T.ShaderMaterial({
@@ -25,15 +25,15 @@ export function grid() {
       vec2 dx=max(vec2(.001),fwidth(p));
       vec2 q=abs(fract(p+.5)-.5)/dx;
       vec2 l=abs(fract(p/4.+.5)-.5)*4./dx;
-      float d=(1.-smoothstep(.24,1.12,length(q)))*.37;
-      float line=(1.-smoothstep(0.,.85,min(l.x,l.y)))*.106;
+      float d=(1.-smoothstep(.24,1.12,length(q)))*.28;
+      float line=(1.-smoothstep(0.,.85,min(l.x,l.y)))*.078;
       float fade=1.-smoothstep(7.,31.,length(world));
-      gl_FragColor=vec4(.43,.46,.64,(d+line)*fade);
+      gl_FragColor=vec4(.33,.62,.64,(d+line)*fade);
     }`,
   })
   const plane = new T.Mesh(new T.PlaneGeometry(180, 180), mat)
   plane.rotation.x = -Math.PI / 2
-  plane.position.y = -0.13
+  plane.position.y = -0.52
   return plane
 }
 export function gradient() {

@@ -1,20 +1,13 @@
 import { createLibrary, defineComponent } from '@openuidev/react-lang'
 import { Rate } from '../components/load-test'
-import { useState, createContext, useContext } from 'react'
+import { useState } from 'react'
 import { z } from 'zod/v4'
 import { ArrowRight, FlaskConical, Route, FileCode2 } from 'lucide-react'
-import type { Game } from '../hooks/use-playground'
+import { useControls, useNode, one, two } from './controls'
+import { Dive, Tour, Challenge, ImpactQuiz } from './lessons'
 import { impact, incoming, outgoing, route } from '../graph/paths'
 import { SymbolIcon } from '../components/symbol'
 
-export const Controls = createContext<Game | null>(null)
-const useControls = () => useContext(Controls)!
-function useNode(id: string) {
-  const g = useControls()
-  return g.room.nodes.find(n => n.id === id)!
-}
-const one = () => z.object({ id: z.string() }),
-  two = () => z.object({ a: z.string(), b: z.string() })
 const Inspect = defineComponent({
   name: 'Inspect',
   description: 'Select a component and inspect it.',
@@ -126,7 +119,7 @@ const Source = defineComponent({
     const g = useControls(),
       n = useNode(id)
     return (
-      <button className="row widget" onClick={() => g.peek({ path: n.file })}>
+      <button className="row widget" onClick={() => g.peek({ path: n.file, line: n.line })}>
         <FileCode2 size={15} />
         {n.file}
       </button>
@@ -140,6 +133,7 @@ const LoadTest = defineComponent({
   component: ({ props: { a, b } }) => {
     const g = useControls()
     const [rate, setRate] = useState(800)
+    if (g.room.layer) return null
     return (
       <div className="widget">
         <Rate value={rate} set={setRate} />
@@ -156,7 +150,19 @@ const LoadTest = defineComponent({
     )
   },
 })
-const cards = [LoadTest, Inspect, Connections, TracePath, Outage, Compare, Source]
+const cards = [
+  Dive,
+  Tour,
+  Challenge,
+  ImpactQuiz,
+  LoadTest,
+  Inspect,
+  Connections,
+  TracePath,
+  Outage,
+  Compare,
+  Source,
+]
 const Board = defineComponent({
   name: 'Board',
   description: 'A panel of interactive architecture widgets.',
@@ -164,7 +170,19 @@ const Board = defineComponent({
     title: z.string(),
     summary: z.string(),
     items: z.array(
-      z.union([LoadTest.ref, Inspect.ref, Connections.ref, TracePath.ref, Outage.ref, Compare.ref, Source.ref]),
+      z.union([
+        Dive.ref,
+        Tour.ref,
+        Challenge.ref,
+        ImpactQuiz.ref,
+        LoadTest.ref,
+        Inspect.ref,
+        Connections.ref,
+        TracePath.ref,
+        Outage.ref,
+        Compare.ref,
+        Source.ref,
+      ]),
     ),
   }),
   component: ({ props, renderNode }) => (

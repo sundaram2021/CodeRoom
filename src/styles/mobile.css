@@ -61,3 +61,14 @@
  .prompt-area {bottom:9px;width:min(500px,80%)}
  .ask {height:42px}
 }
+@media(max-width:1030px){
+ nav button{padding:0 10px;gap:5px}
+}
+@media(max-width:580px){
+ nav {left:calc(50% + 21px);width:calc(100% - 60px);padding:3px}
+ nav button {padding:0 4px;font-size:11px;flex:1}
+ nav button svg {width:14px}
+ .side {width:min(310px,84vw)}
+ .expand {top:12px}
+}
+@media(max-width:379px){nav button svg{display:none}}

@@ -28,6 +28,7 @@ export function visualize(
     }
   }
   return {
+    exploring: mode === 'explore',
     rate: trace ? rate : 200,
     weakest: trace ? weakest : '',
     selected: trace ? (path[step] ?? '') : selected,
@@ -35,7 +36,7 @@ export function visualize(
     focus,
     hot,
     emphasis: focus.size > 0,
-    color: sim ? '#ff966c' : trace ? '#46f1dc' : '#baa3ff',
+    color: sim ? '#ff9764' : trace ? '#ffca65' : '#69f5c7',
   }
 }
 export type Visual = ReturnType<typeof visualize>

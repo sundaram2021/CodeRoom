@@ -1,3 +1,6 @@
+import { neighborhood } from './neighborhood'
+import { makeLens } from './lens'
+import { projectLabels } from './labels'
 import * as T from 'three'
 import { layout } from '../graph/layout'
 import { colors } from '../data/palette'
@@ -28,17 +31,19 @@ export function renderRoom(
   const glow = gradient()
   const centers = Object.fromEntries(room.nodes.map(p => [p.id, floorPoint(positions[p.id])]))
   const meshes: T.Mesh[] = []
-  const parts = room.nodes.map(p => {
-    const obj = build(p.shape)
+  const parts = room.nodes.map((p, index) => {
+    const obj = build(p, index, room)
     obj.position.copy(centers[p.id])
     const h = colors[p.shape]
     const aura = pool(glow, h, 4.65, 0.24)
     const shadow = pool(glow, 'black', 4.4, 0.95)
-    shadow.position.y = -0.086
+    shadow.position.y = -0.49
+    aura.position.y = -0.39
     const band = new T.Mesh(
-      new T.RingGeometry(1.5, 1.54, 72),
+      new T.RingGeometry(1.69, 1.74, 72),
       new T.MeshBasicMaterial({ color: h, transparent: true, opacity: 0.91 }),
     )
+    band.scale.setScalar((1 / obj.scale.x) * 0.98)
     band.rotation.x = -Math.PI / 2
     band.position.y = 0.02
     const label = host.querySelector<HTMLElement>('[data-node="' + p.id + '"]')!
@@ -53,6 +58,9 @@ export function renderRoom(
     return { obj, label, id: p.id, h, band, aura, solids }
   })
   const flow = connections(scene, room.edges, centers)
+  const neighbors = neighborhood(parts, centers, positions, portrait, view, flow.rebuild)
+  const lens = makeLens(host, flow.routes, view)
+  let isolated = false
   const traffic = packets(host, flow.routes, view)
   const ray = new T.Raycaster(),
     mouse = new T.Vector2()
@@ -60,7 +68,7 @@ export function renderRoom(
     const rect = canvas.getBoundingClientRect()
     mouse.set(((x - rect.left) / rect.width) * 2 - 1, 1 - ((y - rect.top) / rect.height) * 2)
     ray.setFromCamera(mouse, view.camera)
-    return ray.intersectObjects(meshes, false)[0]?.object.userData.id ?? ''
+    return ray.intersectObjects(meshes, false).find(hit => hit.object.parent?.visible)?.object.userData.id ?? ''
   }
   let dirty = true,
     animating = true,
@@ -83,78 +91,67 @@ export function renderRoom(
     traffic.resize(w, h)
     invalidate()
   }
-  function project() {
-    const occupied: number[][] = []
-    const order = parts.slice().sort((a, b) => Number(b.band.visible) - Number(a.band.visible))
-    for (const { obj, label } of order) {
-      const [x, y] = view.project(obj.position)
-      const px = x - label.offsetWidth / 2,
-        py = y + view.scale * 0.75
-      const collision = occupied.some(
-        ([a, b, w]) => px < a + w + 3 && px + label.offsetWidth + 3 > a && Math.abs(b - py) < 26,
-      )
-      label.style.transform = 'translate3d(' + Math.round(px) + 'px,' + Math.round(py) + 'px,0)'
-      label.style.visibility = collision ? 'hidden' : 'visible'
-      if (!collision) occupied.push([px, py, label.offsetWidth])
-    }
-    onZoom(Math.round(view.zoom * 100))
-  }
   function draw(now: number) {
     frame = 0
     const elapsed = now - prev
     const move = room.edges.length > 0 && animating && !motion.matches && !document.hidden
+    if (view.travel(now)) dirty = true
     if (dirty || elapsed >= 14) {
       if (move) clock += Math.min(100, elapsed) * 0.001
       prev = now
       if (dirty) {
-        project()
+        projectLabels(parts, view)
+        onZoom(Math.round(view.zoom * 100))
         traffic.project()
+        if (isolated) lens.project()
         renderer.render(scene, view.camera)
         dirty = false
       }
       traffic.animate(clock)
     }
-    if (move) frame = requestAnimationFrame(draw)
+    if (move || view.flying) frame = requestAnimationFrame(draw)
   }
   const sizing = new ResizeObserver(resize)
   sizing.observe(host)
   resize()
   function drag(id: string, x: number, y: number) {
     const point = centers[id].clone().sub(view.delta(x, y))
-    if (Object.entries(centers).some(([key, p]) => key !== id && p.distanceTo(point) < 2.32)) return
+    if (
+      Object.entries(centers).some(
+        ([key, p]) => key !== id && neighbors.visible(key) && p.distanceTo(point) < 2.88,
+      )
+    )
+      return
     centers[id].copy(point)
     parts.find(p => p.id === id)!.obj.position.copy(point)
-    flow.rebuild(id)
+    flow.rebuild(id, new Set(parts.filter(p => p.obj.visible).map(p => p.id)))
   }
   const release = gestures(canvas, view, hit, choose, invalidate, drag)
   document.addEventListener('visibilitychange', invalidate)
   motion.addEventListener('change', invalidate)
   return {
-    update(v: Visual, moving: boolean) {
+    update(v: Visual, moving: boolean, isolate = false) {
+      isolated = isolate
+      neighbors.change(v, isolated)
       animating = moving
-      parts.forEach(({ solids, band, h, aura, id }) => {
+      parts.forEach(({ solids, band, h, aura, id, obj }) => {
+        obj.visible = !isolated || v.focus.has(id)
         const active = v.selected === id || v.failed.has(id) || v.weakest === id
         const dim = v.emphasis && !v.focus.has(id)
         const hue = v.failed.has(id) ? '#ff375f' : v.weakest === id ? '#ff7844' : h
-        const brightness = dim ? 0.27 : 1
+        const brightness = dim ? 0.24 : v.failed.has(id) ? 0.47 : 1
         solids.forEach(m => m.material.color.setScalar(brightness))
         band.visible = active
         band.material.color.set(hue)
         aura.material.color.set(hue)
-        aura.material.opacity = active ? 0.65 : dim ? 0.035 : 0.27
+        aura.material.opacity = active ? 0.53 : dim ? 0.013 : 0.136
       })
-      flow.update(v)
+      flow.update(v, isolated)
       invalidate()
     },
     control(cmd: Movement, id?: string) {
-      if (cmd === 'reset') {
-        for (const part of parts) {
-          centers[part.id].copy(floorPoint(positions[part.id]))
-          part.obj.position.copy(centers[part.id])
-        }
-        flow.rebuild()
-      }
-      view.control(cmd, id)
+      if (cmd === 'reset') neighbors.reset()
+      view.control(cmd, id ? centers[id] : undefined, motion.matches || !animating)
       invalidate()
     },
     destroy() {

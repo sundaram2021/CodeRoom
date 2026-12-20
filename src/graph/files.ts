@@ -80,6 +80,8 @@ export function clusters(files: FileInfo[]) {
 }
 function shape(key: string, lang: string): Shape {
   const rules: [RegExp, Shape][] = [
+    [/^cart|basket/, 'cart'],
+    [/ads|advert|banner/, 'billboard'],
     [/frontend|client|browser|web|views|pages|^ui$|^app$|components|^react$/, 'terminal'],
     [/database|postgres|mysql|storage|^db$|persist|models|^sql$/, 'store'],
     [/cache|redis|memcache/, 'cache'],

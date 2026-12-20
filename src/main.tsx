@@ -7,15 +7,19 @@ import {
   CircleHelp,
   PanelLeftOpen,
   Box,
+  Gamepad2,
   Route,
   FlaskConical,
   Plus,
   Mouse,
 } from 'lucide-react'
 import { useImport, type Importer } from './hooks/use-import'
+import { useLayers, type Layers } from './hooks/use-layers'
 import { useKeys } from './hooks/use-keys'
 import { usePlayground } from './hooks/use-playground'
 import { CodeView } from './components/code-view'
+import { MissionDock } from './components/missions'
+import { TraceDock } from './components/trace-dock'
 import { Prompt } from './components/prompt'
 import { Sidebar } from './components/sidebar'
 import { World } from './components/world'
@@ -28,14 +32,20 @@ import './styles/base.css'
 import './styles/playground.css'
 import './styles/sidebar.css'
 import './styles/mobile.css'
+import './styles/learn.css'
 
 const modes = [
   ['explore', 'Explore', Box],
   ['trace', 'Trace', Route],
   ['simulate', 'Simulate', FlaskConical],
+  ['missions', 'Missions', Gamepad2],
 ] as const
-function Workspace({ imp }: { imp: Importer }) {
-  const g = usePlayground(imp.room, imp.params)
+function LayersView({ imp }: { imp: Importer }) {
+  const layers = useLayers(imp)
+  return <Workspace imp={imp} layers={layers} key={layers.urlKey} />
+}
+function Workspace({ imp, layers }: { imp: Importer; layers: Layers }) {
+  const g = usePlayground(layers)
   const [dialog, open] = useState('')
   useKeys(g)
   const { room } = g
@@ -101,13 +111,20 @@ function Workspace({ imp }: { imp: Importer }) {
             ))}
           </nav>
           <World g={g} />
-          <Prompt g={g} />
+          {g.mode === 'missions' && g.missions.active ? <MissionDock g={g} /> : <Prompt g={g} />}
+          {g.mode === 'trace' && !g.question && <TraceDock g={g} />}
           <div className="hint">
             <Mouse size={14} />
             Drag to orbit <span>·</span> Drag a model to move it <span>·</span> Scroll to zoom
           </div>
         </main>
       </div>
+      {(layers.pending || layers.error) && (
+        <button className="layer-status glass" onClick={layers.cancel}>
+          {layers.pending ? 'Mapping ' + layers.pending + '…' : layers.error}{' '}
+          <b>{layers.pending ? 'Cancel' : 'Dismiss'}</b>
+        </button>
+      )}
       {g.spot && <CodeView spot={g.spot} room={room} close={() => g.peek(null)} />}
       {imp.open && <ImportDialog imp={imp} />}
       {dialog === 'help' && <Help close={() => open('')} />}
@@ -117,6 +134,6 @@ function Workspace({ imp }: { imp: Importer }) {
 }
 function App() {
   const imp = useImport()
-  return <Workspace key={imp.revision} imp={imp} />
+  return <LayersView key={imp.revision} imp={imp} />
 }
 createRoot(document.getElementById('root')!).render(<App />)

@@ -1,3 +1,7 @@
+import { DiveButton } from './dive'
+import { Launch } from './missions'
+import { describe } from '../graph/layers'
+import { Evidence } from './evidence'
 import { useState } from 'react'
 import {
   Search,
@@ -11,7 +15,7 @@ import {
   FileCode2,
 } from 'lucide-react'
 import type { Game } from '../hooks/use-playground'
-import { kinds, type Part, type Link } from '../graph/types'
+import { kinds, type Part } from '../graph/types'
 import { incoming, outgoing, source, longest } from '../graph/paths'
 import { SymbolIcon } from './symbol'
 import { IconButton } from './icon-button'
@@ -25,10 +29,11 @@ export function Explorer({ g }: { g: Game }) {
   )
   return (
     <>
+      {!room.layer && !search && <Launch g={g} />}
       <label className="filter">
         <Search size={15} />
         <input
-          placeholder="Find a component"
+          placeholder={room.layer ? 'Search ' + room.layer : 'Find a component'}
           value={search}
           id="filter"
           onChange={e => setSearch(e.target.value)}
@@ -49,7 +54,11 @@ export function Explorer({ g }: { g: Game }) {
               onClick={() => setClosed(hidden ? closed.filter(k => k !== kind) : [...closed, kind])}
             >
               {hidden ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
-              {names[kind]}
+              {room.layer === 'symbols'
+                ? 'Declarations'
+                : room.layer === 'files'
+                  ? 'Files · ' + names[kind]
+                  : names[kind]}
               <span>{nodes.length}</span>
             </button>
             {!hidden &&
@@ -57,27 +66,15 @@ export function Explorer({ g }: { g: Game }) {
                 <button className="row node" key={n.id} title={n.file} onClick={() => g.inspect(n.id)}>
                   <SymbolIcon node={n} />
                   <span className="elide">{n.name}</span>
-                  <span className="lang">{n.language}</span>
+                  <span className="lang">
+                    {n.line ? 'L' + n.line : n.count !== undefined ? n.count + ' symbols' : n.language}
+                  </span>
                 </button>
               ))}
           </section>
         )
       })}
     </>
-  )
-}
-export function Evidence({ g, edge }: { g: Game; edge: Link }) {
-  const href = source(g.room, edge.path, edge.line)
-  const label = edge.path.split('/').at(-1) + ':' + edge.line
-  return (
-    <span className="proof" title={edge.path + ' · ' + edge.proof}>
-      <button onClick={() => g.peek(edge)}>{label}</button>
-      {href && (
-        <a aria-label={'Open ' + label + ' on GitHub'} href={href} target="_blank" rel="noreferrer">
-          <ArrowUpRight size={13} />
-        </a>
-      )}
-    </span>
   )
 }
 export function PartHeader({ node }: { node: Part }) {
@@ -97,15 +94,16 @@ export function Inspector({ g, node: n }: { g: Game; node: Part }) {
     <>
       <div className="bar">
         <button className="link" onClick={back}>
-          <ArrowLeft size={14} /> All components
+          <ArrowLeft size={14} /> All {room.layer ?? 'components'}
         </button>
         <IconButton label="Focus in 3D" icon={Target} onClick={() => g.control('focus')} />
       </div>
       <PartHeader node={n} />
       <div className="mono">
-        {n.language} · {n.kind}
+        {n.language} · {room.layer === 'files' ? n.file : room.layer ? n.file.split('/').at(-1) : n.kind}
       </div>
-      <p>{n.description}</p>
+      <p>{describe(room, n)}</p>
+      <DiveButton g={g} node={n} />
       <div className="actions">
         {path.length > 1 && (
           <button onClick={() => g.trace(n.id, path.at(-1)!)}>
@@ -137,23 +135,25 @@ export function Inspector({ g, node: n }: { g: Game; node: Part }) {
           })}
         </section>
       ))}
-      <details>
-        <summary>Source files · {files.length}</summary>
-        {files.map(f => {
-          const href = source(room, f)
-          return (
-            <div className="file" key={f}>
-              <FileCode2 size={15} />
-              <button onClick={() => g.peek({ path: f })}>{f}</button>
-              {href && (
-                <a href={href} aria-label={'Open ' + f} target="_blank" rel="noreferrer">
-                  <ArrowUpRight size={13} />
-                </a>
-              )}
-            </div>
-          )
-        })}
-      </details>
+      {!room.layer && (
+        <details>
+          <summary>Source files · {files.length}</summary>
+          {files.map(f => {
+            const href = source(room, f)
+            return (
+              <div className="file" key={f}>
+                <FileCode2 size={15} />
+                <button onClick={() => g.peek({ path: f })}>{f}</button>
+                {href && (
+                  <a href={href} aria-label={'Open ' + f} target="_blank" rel="noreferrer">
+                    <ArrowUpRight size={13} />
+                  </a>
+                )}
+              </div>
+            )
+          })}
+        </details>
+      )}
     </>
   )
 }

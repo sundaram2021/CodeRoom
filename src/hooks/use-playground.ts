@@ -1,16 +1,30 @@
-import { useMemo, useState, useEffect, useRef } from 'react'
+import { usePlayback } from './use-playback'
+import { useMemo, useState, useRef } from 'react'
 import { impact, longest, route } from '../graph/paths'
-import type { Mode, Room } from '../graph/types'
+import type { Layers } from './use-layers'
+import { useMissions } from './use-missions'
+import { snapshot } from '../lib/snapshot'
+import type { Mission } from '../graph/missions'
+import type { Mode } from '../graph/types'
 import { useLoad } from './use-load'
 import { visualize } from '../scene/visual'
 import type { Movement } from '../scene/view'
 
-export function usePlayground(room: Room, params: URLSearchParams) {
+export function usePlayground(layers: Layers) {
+  const { room, params } = layers
   const valid = (id: string | null) => room.nodes.find(n => n.id === id)?.id ?? ''
-  const sample = room.repo === 'GoogleCloudPlatform/microservices-demo' && room.nodes[0]?.id === 'web'
+  const sample =
+    !room.layer && room.repo === 'GoogleCloudPlatform/microservices-demo' && room.nodes[0]?.id === 'web'
   const suggested = useMemo(() => (sample ? ['web', 'checkout', 'payment'] : longest(room)), [room, sample])
+  const missions = useMissions(room, suggested, params, layers.urlKey)
   const [mode, setMode] = useState<Mode>(
-    params.get('mode') === 'trace' ? 'trace' : params.get('mode') === 'simulate' ? 'simulate' : 'explore',
+    missions.active || params.get('mode') === 'missions'
+      ? 'missions'
+      : params.get('mode') === 'trace'
+        ? 'trace'
+        : params.get('mode') === 'simulate'
+          ? 'simulate'
+          : 'explore',
   )
   const [selected, select] = useState(valid(params.get('node')))
   const [start, setStart] = useState(valid(params.get('from')) || suggested[0])
@@ -22,39 +36,62 @@ export function usePlayground(room: Room, params: URLSearchParams) {
       .filter(Boolean)
       .filter((id, i, all) => all.indexOf(id) === i),
   )
-  const [step, seek] = useState(0)
-  const [playing, play] = useState(false)
-  const [panel, show] = useState(() => window.innerWidth >= 800 || !!params.get('mode') || !!selected)
+  const [panel, show] = useState(
+    () => window.innerWidth >= 800 || (!missions.active && (!!params.get('mode') || !!selected)),
+  )
+  const isTour = mode === 'trace' && params.has('tour')
+  const [tour, setTour] = useState<Record<string, string> | undefined>(isTour ? {} : undefined)
+  const [follow, setFollow] = useState(isTour)
+  const lens = useState(params.has('lens'))
   const [motion, animate] = useState(true)
   const [labels, label] = useState(true)
   const [question, ask] = useState('')
-  const [spot, peek] = useState<{ path: string; line?: number } | null>(null)
+  const [spot, setSpot] = useState<{ path: string; line?: number } | null>(null)
   const [zoom, setZoom] = useState(100)
   const view = useRef<{ control: (m: Movement, id?: string) => void } | null>(null)
   const control = (m: Movement, id = selected) => view.current?.control(m, id)
   const path = useMemo(() => route(room, start, end), [room, start, end])
+  const { step, seek, playing, play } = usePlayback(path, !!tour)
   const load = useLoad(room, path, params)
   const affected = useMemo(() => impact(room, failed), [room, failed])
+  const mission = mode === 'missions' ? missions.active : undefined
+  const trail = missions.trail
   const visual = useMemo(
-    () => visualize(room, mode, selected, path, failed, affected, step, load.rate, load.estimate.weakest),
-    [room, mode, selected, path, failed, affected, step, load.rate, load.estimate.weakest],
+    () =>
+      mission
+        ? visualize(
+            room,
+            mission.type === 'impact' ? 'simulate' : 'trace',
+            '',
+            trail,
+            mission.type === 'impact' ? [mission.a] : [],
+            trail,
+            trail.length - 1,
+            200,
+            '',
+          )
+        : visualize(room, mode, selected, path, failed, affected, step, load.rate, load.estimate.weakest),
+    [room, mission, trail, mode, selected, path, failed, affected, step, load.rate, load.estimate.weakest],
   )
-  useEffect(() => {
-    if (!playing) return
-    if (step >= path.length - 1) {
-      play(false)
-      return
-    }
-    const id = setTimeout(() => seek(step + 1), 1450)
-    return () => clearTimeout(id)
-  }, [playing, step, path])
   function change(next: Mode) {
+    setTour(undefined)
+    if (follow && (tour || next !== 'trace')) {
+      control('fit')
+      setFollow(false)
+    }
     setMode(next)
+    if (missions.active) missions.start()
     show(true)
     select('')
     ask('')
     play(false)
     seek(0)
+  }
+  function begin(m: Mission) {
+    change('missions')
+    missions.start(m)
+    control('fit')
+    if (innerWidth < 800) show(false)
   }
   function trace(a: string, b: string, auto = true) {
     change('trace')
@@ -78,7 +115,14 @@ export function usePlayground(room: Room, params: URLSearchParams) {
       if (mode === 'explore' && selected) select('')
       return
     }
-    if (mode === 'trace') {
+    if (tour && path.includes(id)) {
+      play(false)
+      seek(path.indexOf(id))
+      return
+    }
+    if (mode === 'missions' && mission) {
+      missions.choose(id)
+    } else if (mode === 'trace') {
       trace(start, id, false)
     } else if (mode === 'simulate') {
       show(true)
@@ -90,25 +134,21 @@ export function usePlayground(room: Room, params: URLSearchParams) {
     ask(text.trim())
     play(false)
   }
-  function share() {
-    const url = new URL(location.origin + location.pathname)
-    const q = url.searchParams
-    if (!sample) {
-      q.set('repo', room.repo)
-      q.set('rev', room.sha)
-    }
-    if (selected) q.set('node', selected)
-    if (mode !== 'explore') q.set('mode', mode)
-    if (mode === 'trace') {
-      q.set('from', start)
-      q.set('to', end)
-      load.encode(q)
-    }
-    if (mode === 'simulate') q.set('down', failed.join(','))
-    return url.href
+  const share = () => snapshot(layers, mode, selected, start, end, failed, load, mission, tour, lens[0])
+  function teach(a: string, b: string, notes: Record<string, string> = {}) {
+    trace(a, b)
+    setFollow(true)
+    setTour(notes)
+    if (innerWidth < 800) show(false)
   }
   return {
+    lens,
+    teach,
+    tour,
     room,
+    layers,
+    missions,
+    begin,
     mode,
     change,
     selected,
@@ -124,6 +164,8 @@ export function usePlayground(room: Room, params: URLSearchParams) {
     play,
     panel,
     show,
+    follow,
+    setFollow,
     motion,
     animate,
     labels,
@@ -147,7 +189,10 @@ export function usePlayground(room: Room, params: URLSearchParams) {
     suggested,
     load,
     spot,
-    peek,
+    peek: (value: typeof spot) => {
+      play(false)
+      setSpot(value)
+    },
   }
 }
 export type Game = ReturnType<typeof usePlayground>

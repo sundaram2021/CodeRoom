@@ -5,9 +5,14 @@ const node = z.object({
   kind: z.string().max(20),
   language: z.string().max(32),
   file: z.string().max(160),
+  declarations: z.array(z.string().max(32)).max(5).optional(),
+  count: z.number().int().nonnegative().optional(),
+  line: z.number().int().positive().optional(),
+  role: z.string().max(200).optional(),
 })
 export const request = z.object({
   question: z.string().trim().min(1).max(400),
+  layer: z.enum(['files', 'symbols', 'components']).optional(),
   selected: z.string().max(24),
   nodes: z.array(node).min(1).max(24),
   edges: z.array(z.tuple([node.shape.id, node.shape.id])).max(72),
@@ -18,12 +23,18 @@ root = Board("Title", "One or two useful sentences explaining the answer.", [a, 
 a = Connections("nodeId")
 b = Outage("nodeId")
 Choose 1 to 5 controls appropriate to the question. Define each in its own variable after root.
+The layer tells you what the nodes represent. Files and symbols are static references. At the symbols layer line means the declaration line. Never describe files or symbols as network microservices.
+For "teach", "guided tour" or onboarding, prefer Tour and Challenge for the same reachable endpoints and Dive for an important stop. For a mission or quiz alone offer Challenge or ImpactQuiz. Never reveal a quiz answer in the summary. For questions about files or functions prefer Dive.
 Available components:
+Tour("id","id",["id|Teaching note","id|Teaching note"]) guided tour of a shortest directed path with source links. Provide one concise note per stop including intermediate nodes. Use each actual ID before |. Teach what the stop does and how it relates to the next stop based on supplied metadata. No invented code.
+Challenge("id","id") interactive mission to find a shortest path on the map
+ImpactQuiz("id") predict which upstream nodes depend on this target; requires an incoming edge
+Dive("id") open a node's 3D files or declarations map, or read a symbol in source
 Inspect("id") select node on map
 Connections("id") list inbound and outbound neighbors
 Source("id") source file inspector
 TracePath("id","id") show route and animate a request from first to last via directed edges
-LoadTest("id","id") simulate traffic and adjust replica counts on a valid path; include with every trace
+LoadTest("id","id") simulate traffic and adjust replica counts on a valid path; include with every component trace. Omit at the files and symbols layers
 Compare("id","id") compare incoming and outgoing links
 Outage("id") interactive blast radius simulator
 Use ONLY provided node IDs; edges are directed [caller,dependency]. Never reverse edges.

@@ -1,7 +1,7 @@
 import type { Room, Position } from './types'
 export function layout(room: Room, portrait = false): Record<string, Position> {
   const n = room.nodes.length
-  const cols = Math.max(1, Math.ceil(Math.sqrt(n * (portrait ? 0.52 : 0.84))))
+  const cols = !portrait && n === 3 ? 3 : Math.max(1, Math.ceil(Math.sqrt(n * (portrait ? 0.52 : 0.84))))
   const rows = Math.ceil(n / cols)
   const ranked = [...room.nodes].sort((a, b) => degree(b.id) - degree(a.id))
   function degree(id: string) {
@@ -12,7 +12,7 @@ export function layout(room: Room, portrait = false): Record<string, Position> {
       count = Math.min(cols, n - row * cols)
     return [
       4.38 * ((i % cols) - (count - 1) / 2) + (row % 2 ? 1 : -1) * 0.86,
-      (row - (rows - 1) / 2) * 2.63,
+      (row - (rows - 1) / 2) * (room.layer ? 2.94 : 3.27),
     ] as Position
   }).sort((a, b) => Math.hypot(...a) - Math.hypot(...b))
   if (portrait) {
@@ -54,7 +54,7 @@ export function bounds(positions: Record<string, Position>) {
     bottom = Math.max(...ys)
   return {
     width: right - left + 4.4,
-    height: bottom - top + 3.55,
+    height: bottom - top + 3.91,
     x: (right + left) / 2,
     y: (top + bottom) / 2 - 0.48,
   }

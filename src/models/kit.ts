@@ -2,11 +2,11 @@ import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
-export const dark = '#1a2032',
-  steel = '#56637e',
-  light = '#acc0e1',
-  white = '#eff4ff',
-  black = '#0c0f1c'
+export const dark = '#132933',
+  steel = '#47626b',
+  light = '#acc6c3',
+  white = '#fff7dd',
+  black = '#0a181b'
 type RGB = string
 export class Kit {
   solid: T.BufferGeometry[] = []
@@ -61,25 +61,11 @@ export class Kit {
       const mat =
         batch === this.lit
           ? new T.MeshBasicMaterial({ vertexColors: true })
-          : new T.MeshPhongMaterial({ vertexColors: true, shininess: 32, specular: 0x293043 })
+          : new T.MeshPhongMaterial({ vertexColors: true, shininess: 32, specular: 0x1f3339 })
       const mesh = new T.Mesh(mergeGeometries(batch), mat)
       result.add(mesh)
       for (const geo of batch) geo.dispose()
     }
     return result
   }
-}
-export function dock(k: Kit) {
-  k.box(black, 0, 0.035, 0, 1.86, 0.14, 1.86, 0.07)
-  k.box(k.hue, 0, 0.116, 0, 1.93, 0.052, 1.93, 0.026, true)
-  k.box(steel, 0, 0.184, 0, 1.96, 0.108, 1.96, 0.058)
-  k.box('#30394f', 0, 0.22, 0, 1.91, 0.09, 1.91, 0.045)
-  k.box(dark, 0, 0.267, 0, 1.76, 0.026, 1.76, 0.012)
-  for (const x of [-1, 1])
-    for (const z of [-1, 1]) {
-      k.box(k.hue, 0.78 * x, 0.285, 0.81 * z, 0.18, 0.018, 0.026, 0, true)
-      k.box(k.hue, 0.86 * x, 0.285, 0.74 * z, 0.026, 0.018, 0.14, 0, true)
-      k.cyl(steel, 0.74 * x, 0.288, 0.72 * z, 0.04, 0.014)
-    }
-  for (let i = -2; i <= 2; i++) k.box(black, i * 0.09, 0.195, 0.98, 0.048, 0.046, 0.014)
 }

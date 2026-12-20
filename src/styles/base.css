@@ -1,0 +1,60 @@
+:root {
+  font-family: 'Inter Variable',system-ui,sans-serif; font-size:13px; color:#eeeef5;
+  color-scheme: dark; font-synthesis:none; -webkit-font-smoothing:antialiased;
+  --line:#ffffff14; --sub:#a3a5b7; --muted:#83869c; --violet:#b99aff;
+  --mono:'IBM Plex Mono',monospace; --panel:#121319;
+}
+* {box-sizing:border-box}
+body, #root {height:100dvh;overflow:hidden}
+button,input,select {font:inherit; color:inherit; min-width:0; background:none; border:0}
+button,a,summary {cursor:pointer;transition:color .15s,background-color .15s,border-color .15s}
+button, .link, a {display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button {padding:0;font-weight:500;border-radius:8px}
+input {outline:none;flex:1;padding:0}
+input::placeholder {color:#818397}
+button:disabled {cursor:default;color:#79798a}
+button:hover:not(:disabled) {background-color:#ffffff0d;color:white}
+button:active:not(:disabled) {filter:brightness(1.22)}
+a,.link {color:var(--violet);font-size:12px;text-decoration:none}
+a:hover,.link:hover:not(:disabled) {color:#d8c9ff}
+button:focus-visible,summary:focus-visible,a:focus-visible,select:focus-visible {outline:2px solid var(--violet);outline-offset:2px}
+svg {flex:none;stroke-width:1.75}
+h2,h4,p {margin:0}
+h2 {font-size:18px;letter-spacing:-.55px;font-weight:630;display:flex;align-items:center;gap:9px;overflow-wrap:anywhere}
+h4,summary,.category {font-size:11px;letter-spacing:.055em;text-transform:uppercase;font-weight:600;color:var(--sub)}
+h4,summary {margin:20px 0 9px}
+p,small {color:var(--sub);line-height:1.65;display:block;font-size:13px;margin:12px 0}
+small {font-size:11.5px}
+hr {border:0;background:var(--line);height:1px;width:80%;margin:4px auto}
+i {display:inline-block;width:6px;height:6px;flex:none;border-radius:50%}
+.icon {width:32px;height:32px;color:#a3a6b8;flex:none}
+.elide {white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-width:0}
+.mono,kbd,.branch,.zoom,.proof {font-family:var(--mono);font-size:11px;color:var(--sub)}
+kbd {font-size:11px;border:1px solid #ffffff1c;padding:2px 5px;border-radius:5px;background:#ffffff04;white-space:nowrap}
+.primary,.secondary,.actions button {height:34px;border:1px solid #ffffff1b;padding:0 13px;white-space:nowrap}
+.secondary,.actions button {background:#ffffff05;color:#e6e6ef}
+.primary,.ask button {color:white;background:linear-gradient(#9474fa,#7652e5);box-shadow:0 2px 9px #29176738,inset 0 1px #ffffff21}
+.primary:hover:not(:disabled),.ask button:hover:not(:disabled) {filter:brightness(1.12)}
+.primary:disabled {opacity:.6;color:#fff}
+.wide {width:100%;height:40px;margin-top:12px}
+.glass,dialog {background:#181922f5;border:1px solid #ffffff1a;box-shadow:0 5px 18px #0003,inset 0 1px #ffffff05;border-radius:13px}
+dialog {padding:0;width:min(440px,94vw);border-radius:18px;box-shadow:0 24px 72px #0008}
+dialog::backdrop {background:#040511ad;backdrop-filter:blur(6px)}
+.modal {padding:23px}
+.modal .filter {height:42px}
+.bar,.shortcut {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.shortcut {height:33px;color:#d9d9ee}
+.spin {animation:spin 1s linear infinite}
+@keyframes spin {to{transform:rotate(360deg)}}
+header,.right,.repo,.brand,.branch {display:flex;align-items:center}
+header {height:62px;background:#101116;border-bottom:1px solid var(--line);padding:0 20px;gap:14px}
+.brand {font-size:19px;font-weight:690;letter-spacing:-.85px;gap:10px}
+.brand img {width:29px;height:29px;filter:drop-shadow(0 2px 7px #6648fc36)}
+.divider {height:22px;width:1px;background:var(--line);margin:0 5px}
+.repo {max-width:32vw;font-weight:540;gap:10px;height:35px;padding:0 6px}
+.repo svg:last-child {color:var(--sub)}
+.branch {gap:6px;background:#ffffff06;border:1px solid var(--line);border-radius:7px;padding:4px 8px;max-width:14vw;overflow:hidden}
+.right {margin-left:auto;gap:10px}
+.workspace {display:flex;height:calc(100dvh - 62px);position:relative}
+main {flex:1;position:relative;min-width:0;overflow:hidden;isolation:isolate;
+  background:radial-gradient(ellipse at 49% 42%,#1c1b32 0%,#111220 51%,#0c0d15 86%)}

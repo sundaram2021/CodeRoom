@@ -1,0 +1,33 @@
+name: Verify CodeRoom
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - name: Test Nebius to OpenUI on trusted main
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          NEBIUS_OPENUI_API_KEY: ${{ secrets.NEBIUS_OPENUI_API_KEY }}
+          NEBIUS_MODEL: ${{ vars.NEBIUS_MODEL }}
+        run: |
+          if [ -n "$NEBIUS_OPENUI_API_KEY" ]; then
+            node --import tsx scripts/nebius-smoke.ts
+          else
+            echo "::notice::Skipping live test because no key is configured."
+          fi

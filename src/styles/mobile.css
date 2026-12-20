@@ -1,0 +1,63 @@
+@media(max-height:760px) {
+ .node,.fault {min-height:30px}
+ .category {height:20px;margin:9px 0 2px}
+ .side-scroll {padding-bottom:12px}
+ .stats summary {height:40px}
+ .scene {inset:62px 62px 112px 30px}
+ .prompt-area {bottom:30px}
+ .suggestions {margin-bottom:8px}
+ .hint {bottom:6px}
+ nav {top:12px}
+ .ask {height:48px}
+}
+@media(max-width:1000px) {
+ .branch,.right .divider {display:none}
+ .scene {left:12px;right:56px}
+ .tag {font-size:10.5px;padding:4px 7px;max-width:128px}
+ .view-tools {right:9px}
+ .prompt-area {width:92%}
+ .suggestions button {font-size:11px}
+ .side {width:232px}
+ .side-scroll {padding-inline:11px}
+ .lang {font-size:10px}
+}
+@media(max-width:799px) {
+ header {height:55px;padding:0 12px;gap:6px}
+ .workspace {height:calc(100dvh - 55px)}
+ .right {gap:5px}
+ .brand {font-size:16px;gap:7px}
+ .brand img {width:25px}
+ .side {position:absolute;inset:0 auto 0 0;width:min(284px,88vw);box-shadow:15px 0 44px #04050b8c}
+ .right span {display:none}
+ .right button {width:32px;padding:0}
+ .expand {left:8px;top:13px}
+ nav {top:12px}
+ nav button {padding:0 10px;font-size:12px;gap:5px}
+ .hint {display:none}
+ .prompt-area {bottom:calc(14px + env(safe-area-inset-bottom))}
+}
+@media(max-width:580px) {
+ .brand {font-size:0;gap:0}
+ header .divider {display:none}
+ .repo {max-width:50vw;font-size:12px;gap:6px}
+ .repo svg:first-child {display:none}
+ nav {left:55%;gap:0}
+ nav button {padding:0 8px;font-size:11px}
+ .scene {inset:68px 2px 156px}
+ .tag {font-size:10px;padding:4px 6px;max-width:92px}
+ .tag i {display:none}
+ .suggestions button:last-child,.ask kbd {display:none}
+ .suggestions button {max-width:50%;font-size:10.5px}
+ .ask {height:48px;gap:9px}
+ .view-tools {right:auto;top:auto;bottom:calc(117px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);flex-direction:row}
+ .view-tools hr {height:20px;width:1px;margin:0 3px}
+ .view-tools .icon {width:29px;height:29px}
+ .view-tools .zoom {font-size:9px}
+ .fallback {top:57px}
+}
+@media(max-height:520px) {
+ .suggestions,.hint,.view-tools button:nth-last-child(-n+3) {display:none}
+ .scene {inset:57px 38px 69px 14px}
+ .prompt-area {bottom:9px;width:min(500px,80%)}
+ .ask {height:42px}
+}

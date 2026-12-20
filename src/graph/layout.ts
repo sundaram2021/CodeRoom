@@ -1,0 +1,18 @@
+import type {Room,Position} from './types'
+export function layout(room:Room):Record<string,Position>{
+  const n=room.nodes.length
+  const cols=Math.max(1,Math.ceil(Math.sqrt(n*0.84)))
+  const rows=Math.ceil(n/cols)
+  const ranked=[...room.nodes].sort((a,b)=>degree(b.id)-degree(a.id))
+  function degree(id:string){return room.edges.filter(e=>e.from===id||e.to===id).length}
+  const spots=Array.from({length:n},(_,i)=>{
+    const row=Math.floor(i/cols), count=Math.min(cols,n-row*cols)
+    return [4.38*(i%cols-(count-1)/2)+(row%2?1:-1)*.86, (row-(rows-1)/2)*2.63] as Position
+  }).sort((a,b)=>Math.hypot(...a)-Math.hypot(...b))
+  return Object.fromEntries(ranked.map((part,i)=>[part.id,part.at??spots[i]]))
+}
+export function bounds(positions:Record<string,Position>){
+  const entries=Object.values(positions),xs=entries.map(p=>p[0]),ys=entries.map(p=>p[1])
+  const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys)
+  return {width:right-left+4.4,height:bottom-top+3.55,x:(right+left)/2,y:(top+bottom)/2-.48}
+}

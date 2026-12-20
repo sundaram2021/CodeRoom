@@ -76,7 +76,7 @@ export function renderRoom(
     const w = host.clientWidth,
       h = host.clientHeight
     if (!w || !h) return
-    const dpr = Math.min(Math.max(devicePixelRatio, 1.25), 1.8, Math.sqrt(2600000 / (w * h)))
+    const dpr = Math.min(devicePixelRatio, 1.8, Math.sqrt(2600000 / (w * h)))
     renderer.setPixelRatio(dpr)
     renderer.setSize(w, h, false)
     view.resize(w, h)
@@ -168,6 +168,7 @@ export function renderRoom(
       glow.dispose()
       renderer.dispose()
       canvas.remove()
+      renderer.forceContextLoss()
     },
   }
 }

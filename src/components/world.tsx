@@ -24,8 +24,10 @@ export function World({ g }: { g: Game }) {
     let cancelled = false
     const el = host.current!
     const lost = () => {
+      if (cancelled) return
       ref.current?.destroy()
       ref.current = null
+      g.view.current = null
       setFallback(true)
     }
     import('../scene/renderer')

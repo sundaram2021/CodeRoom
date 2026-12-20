@@ -1,6 +1,20 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
+
+// On software WebGL runners a new renderer can take several seconds to initialize.
+// Stop on a reported import error instead of silently waiting on the previous room.
+async function waitForImport(page: Page) {
+  await page.waitForFunction(
+    () => !document.querySelector('dialog[open]') || !!document.querySelector('[role=alert]'),
+    undefined,
+    { timeout: 20000 },
+  )
+  const error = page.getByRole('alert')
+  if (await error.count()) throw Error('Import failed: ' + (await error.innerText()))
+  await expect(page.locator('.scene canvas').first()).toBeVisible({ timeout: 15000 })
+}
 
 test.beforeEach(async ({ page }) => {
+  page.on('pageerror', e => console.error('App error', e.message))
   await page.goto('/')
   await expect(page.locator('.scene canvas').first()).toBeVisible()
   await expect(page.locator('.tag:visible')).toHaveCount(12)
@@ -72,10 +86,12 @@ test('public repo import and switching back', async ({ page }) => {
   await page.getByLabel('Import repo').click()
   await page.getByLabel('Public repository').fill('org/project')
   await page.getByText('Build room').click()
+  await waitForImport(page)
   await expect(page.locator('.tag')).toHaveCount(3)
   await expect(page.locator('.stats summary')).toContainText('2 links')
   await page.getByLabel('Import repo').click()
   await page.getByText('GoogleCloudPlatform / microservices-demo').click()
+  await waitForImport(page)
   await expect(page.locator('.tag')).toHaveCount(12)
 })
 test('phone layout and orbit', async ({ page }) => {
@@ -111,6 +127,7 @@ test('folder imports and questions do not send source to a server', async ({ pag
   page.on('request', r => requests.push(r.url()))
   await page.getByLabel('Import repo').click()
   await page.locator('input[type=file]').setInputFiles('src/graph')
+  await waitForImport(page)
   await expect(page.locator('.branch')).toHaveText('Local')
   await page.locator('#ask').fill('What if paths fails?')
   await page.getByLabel('Ask', { exact: true }).click()

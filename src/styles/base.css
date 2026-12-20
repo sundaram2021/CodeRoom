@@ -58,3 +58,11 @@ header {height:62px;background:#101116;border-bottom:1px solid var(--line);paddi
 .workspace {display:flex;height:calc(100dvh - 62px);position:relative}
 main {flex:1;position:relative;min-width:0;overflow:hidden;isolation:isolate;
   background:radial-gradient(ellipse at 49% 42%,#1c1b32 0%,#111220 51%,#0c0d15 86%)}
+.code-view {width:min(850px,94vw)}
+.code-view pre {font:12px/1.8 var(--mono);background:#10111b;overflow:auto;max-height:60vh;color:#cfcee1;border-radius:10px;padding:9px 0}
+.code-view pre>span,.code-view mark {display:block;padding:0 15px;min-width:100%;width:max-content}
+.code-view em {display:inline-block;width:48px;color:#8686a4;user-select:none}
+.code-view mark {background:#674da35c;color:#ffe8a8}
+.proof button {font:inherit;color:#b899ff}
+.proof a {margin-left:3px}
+.file button {font:inherit;text-align:left;overflow-wrap:anywhere;color:#c8b5ff}

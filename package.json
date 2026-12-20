@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "e2e": "playwright test",
-    "check": "node scripts/check-files.mjs"
+    "check": "node scripts/check-files.mjs",
+    "standalone": "node scripts/standalone.mjs"
   },
   "type": "module",
   "dependencies": {

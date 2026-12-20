@@ -20,6 +20,10 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
+      - name: Test browser workflows
+        env:
+          CHROME_BIN: /usr/bin/google-chrome
+        run: npm run e2e
       - name: Test Nebius to OpenUI on trusted main
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
@@ -31,3 +35,9 @@ jobs:
           else
             echo "::notice::Skipping live test because no key is configured."
           fi
+      - run: npm run standalone
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coderoom-playground
+          path: standalone/coderoom.html
+          if-no-files-found: error

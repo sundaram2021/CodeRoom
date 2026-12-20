@@ -27,15 +27,34 @@ function apply(game: Game, raw: unknown) {
   }
   return JSON.stringify(view)
 }
-async function send(payload: object, signal?: AbortSignal) {
+async function send(payload: object, signal?: AbortSignal, timeout = 12000) {
   const r = await fetch('/api/pair', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
-    signal: AbortSignal.any([AbortSignal.timeout(8000), ...(signal ? [signal] : [])]),
+    signal: AbortSignal.any([AbortSignal.timeout(timeout), ...(signal ? [signal] : [])]),
   })
-  if (!r.ok) throw Error(r.status === 410 ? 'Expired' : 'Unavailable')
+  if (r.status === 410) throw Error('Expired')
+  if (r.status === 408 || r.status >= 500) throw Error('Temporary')
+  if (!r.ok) throw Error('Unavailable')
   return r.json()
+}
+// A cold page can still be compiling WebGL shaders when a guest accepts the invitation.
+async function connect(invite: string | undefined, game: Game, signal: AbortSignal) {
+  if (!invite) return send({ view: snapshot(game) }, signal, 25000)
+  try {
+    return await send({ session: invite }, signal, 25000)
+  } catch (e) {
+    signal.throwIfAborted()
+    if (!(
+      e instanceof TypeError ||
+      (e instanceof Error && (e.message === 'Temporary' || e.name === 'TimeoutError'))
+    ))
+      throw e
+    await new Promise(resolve => setTimeout(resolve, 600))
+    signal.throwIfAborted()
+    return send({ session: invite }, signal, 25000)
+  }
 }
 const invitation = location.hash.match(/^#pair=([a-f0-9-]{36})$/)?.[1]
 const linkLayer = new URLSearchParams(location.search).get('in') || ''
@@ -52,6 +71,10 @@ export function usePair(g: Game) {
   const pending = useRef<AbortController | null>(null)
   const available = !g.room.local && !g.room.review && location.protocol !== 'file:'
   const value = JSON.stringify(snapshot(g))
+  function dismiss() {
+    pending.current?.abort()
+    show(false)
+  }
   function stop() {
     if (output && session) void send({ session, remove: true }).catch(() => {})
     set('')
@@ -66,7 +89,7 @@ export function usePair(g: Game) {
     const op = new AbortController()
     pending.current = op
     try {
-      const data = await send(invite ? { session: invite } : { view: snapshot(g) }, op.signal)
+      const data = await connect(invite, g, op.signal)
       if (op.signal.aborted) return
       if (invite) {
         last.current = apply(g, data.view)
@@ -79,6 +102,7 @@ export function usePair(g: Game) {
       }
       set(data.session)
     } catch (e) {
+      if (op.signal.aborted) return
       report(
         e instanceof Error && e.message === 'Expired'
           ? 'Invitation expired. Ask for a new link.'
@@ -127,6 +151,19 @@ export function usePair(g: Game) {
       clearTimeout(timer)
     }
   }, [session])
-  return { open, show, status, live: !!session, invite, output, available, busy, run, stop, paused: !value }
+  return {
+    open,
+    show,
+    dismiss,
+    status,
+    live: !!session,
+    invite,
+    output,
+    available,
+    busy,
+    run,
+    stop,
+    paused: !value,
+  }
 }
 export type Pair = ReturnType<typeof usePair>

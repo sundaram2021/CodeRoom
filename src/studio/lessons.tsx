@@ -84,7 +84,8 @@ export function Challenge() {
   )
 }
 export function Neighbors() {
-  const { r, id, g } = useLab()
+  const { r, id: selected, g, p, raft } = useLab()
+  const id = raft ? p.ids[0] : selected
   return (
     <section className="instrument">
       {[incoming(r, id), outgoing(r, id)].map((edges, i) => (

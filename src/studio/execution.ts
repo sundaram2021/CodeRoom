@@ -89,20 +89,26 @@ export function picture(
   fault: string,
   rate: number,
   weak: string,
-  offline: string[],
+  cluster: { leader: number; offline: number[]; log: number[] },
 ) {
-  const failed = scene.stage === 'raft' ? offline : fault ? [fault] : []
+  const failed = scene.stage === 'raft' ? cluster.offline.map(i => 'v' + i) : fault ? [fault] : []
   const visual = visualize(scene, 'explore', focus, ids, [], [], 0, 200, '')
+  const voting = scene.stage === 'raft'
+  if (voting) {
+    visual.leader = ids[cluster.leader] ?? ''
+    visual.log = cluster.log
+  }
+  const origin = voting ? visual.leader : focus
   visual.hot = new Set(
     scene.edges
-      .filter(e => scene.stage === 'impact' || scene.stage === 'flow' || e.from === focus || e.to === focus)
+      .filter(e => scene.stage === 'impact' || scene.stage === 'flow' || e.from === origin || e.to === origin)
       .map(linkId),
   )
   visual.focus = new Set(ids)
   visual.failed = new Set(failed)
   visual.rate = Math.min(1800, rate)
   visual.weakest = weak
-  visual.color = fault ? '#ffbf69' : '#64f2c4'
+  visual.color = visual.leader ? '#ffc764' : fault ? '#ffbf69' : '#64f2c4'
   return visual
 }
 export function pressure(

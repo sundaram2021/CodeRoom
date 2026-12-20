@@ -24,7 +24,7 @@
 | --- | --- |
 | **Teach me this repo** | Follow a route through real references, inspect source and try a mission for 100 XP. |
 | **What if Redis fails?** | See upstream callers at risk, then reproduce the failure on the map. |
-| Import [distributed-cache](https://github.com/sundaram2021/distributed-cache) and choose **Play Raft lab** | Elect a leader, append entries, partition voters and restore quorum. Check the source alongside the exercise. |
+| Import [distributed-cache](https://github.com/sundaram2021/distributed-cache) and choose **Play Raft lab** | Elect a leader, follow the gold replication links, partition voters and restore quorum. Check the source alongside the exercise. |
 | Import [Online Boutique PR #3592](https://github.com/GoogleCloudPlatform/microservices-demo/pull/3592) | Switch between merge base and head, read the patch, check inferred dependency changes and review affected callers. |
 | **Pair** | Open a public map and share a private invitation link. Two browsers can select services, trace a request or switch off dependencies together. |
 | **Share** | Replay a snapshot without the original question or another model request. Saved experiment settings include the timeline position, failure, recovery and traffic controls. |
@@ -95,7 +95,7 @@ The scene uses custom Three.js models and a separate canvas for moving packets. 
 - **Traffic** in the generated workspace models a one-second burst. It has finite per-stage buffers, configurable replica counts and illustrative step-two cache hits. Service and queue estimates are teaching aids. The original trace view uses a simpler unbuffered model.
 - **Raft** uses a five-voter teaching model with committed log lengths, majority voting, isolation and follower catch-up. It omits randomized timers, competing candidates and uncommitted entries. Sharing reopens the exercise without the vote history.
 - **PR review** compares up to 100 changed files from GitHub's compare response. The two 3D maps prioritize changed files, then related entry points, up to 24 files each. Patches are capped at 36,000 characters. Missing or unsampled links can change the inferred impact. PR links reopen the latest PR state. Checklists stay in memory.
-- **Pairing** uses a random link capability. Anyone with that link can change the shared view. The endpoint caches only selections, failed node IDs and trace positions for up to 15 minutes in Vercel Runtime Cache or local process memory. The active tab polls about every 1.2 seconds and backs off on errors. Cache eviction can end a session early. Moving to another map disconnects. AI workspaces and missions pause sync.
+- **Pairing** uses a random link capability. Anyone with that link can change the shared view. The endpoint caches only selections, failed node IDs and trace positions for up to 15 minutes in Vercel Runtime Cache or local process memory. A guest can retry a transient connection failure once automatically. The active tab polls about every 1.2 seconds and backs off on errors. Cache eviction can end a session early. Moving to another map disconnects. AI workspaces and missions pause sync.
 
 ## Development
 

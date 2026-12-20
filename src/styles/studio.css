@@ -44,6 +44,7 @@
  radial-gradient(ellipse at 50% 43%,#204747,#10262a 53%,#0a161b 95%)}
 .stage.theater {position:fixed;inset:0 0 132px;z-index:9}
 .studio:has(.theater) .lab-bottom {position:fixed;inset:auto 0 0;height:132px;z-index:10}
+.mode-raft .tag[data-leader] {background:#473216;color:#ffdc8a;border-color:#ffc764}
 .mode-flow .stage,.mode-raft .stage {background:radial-gradient(ellipse at 50% 45%,#224052,#122832 58%,#0b151a)}
 .stage .planar {inset:90px 48px 80px}
 .slate {position:absolute;left:24px;top:15px;pointer-events:none;max-width:52%}

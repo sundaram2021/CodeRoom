@@ -37,6 +37,7 @@ export function compose(text: string, room: Room, question: string, partial = fa
         continue
       }
       const [name, args] = ref as [Tool, unknown[]]
+      if (kind === 'review' && (name === 'Neighbors' || name === 'Compare')) continue
       if (
         !defaults[kind].includes(name) &&
         !(name === 'Compare' && plan.ids.length > 1) &&
@@ -62,7 +63,14 @@ export function compose(text: string, room: Room, question: string, partial = fa
     }
     if (!tools.size) return
     for (const t of defaults[kind].slice(0, kind === 'path' ? 1 : 2)) tools.add(t)
-    return { ...plan, title: title.slice(0, 75), summary: summary.slice(0, 270), tools: [...tools] }
+    // A simulation should always open with its controls in view.
+    const controls = kind === 'raft' ? ['Cluster' as const] : []
+    return {
+      ...plan,
+      title: title.slice(0, 75),
+      summary: summary.slice(0, 270),
+      tools: [...new Set([...controls, ...tools])],
+    }
   } catch {
     return
   }

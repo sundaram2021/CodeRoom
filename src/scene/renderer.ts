@@ -1,3 +1,4 @@
+import { beacon } from '../models/boutique'
 import { courier } from './courier'
 import { neighborhood } from './neighborhood'
 import { makeLens } from './lens'
@@ -55,9 +56,11 @@ export function renderRoom(
       meshes.push(m)
       m.userData.id = p.id
     })
+    const crown = room.stage === 'raft' ? beacon() : undefined
+    if (crown) obj.add(crown)
     obj.add(shadow, aura, band)
     scene.add(obj)
-    return { obj, label, id: p.id, h, band, aura, solids }
+    return { obj, label, crown, id: p.id, h, band, aura, solids }
   })
   const flow = connections(scene, room.edges, centers)
   const neighbors = neighborhood(parts, centers, positions, portrait, view, flow.rebuild)
@@ -139,11 +142,13 @@ export function renderRoom(
       neighbors.change(v, isolated)
       animating = moving
       actor?.update(v, motion.matches || !moving)
-      parts.forEach(({ solids, band, h, aura, id, obj }) => {
+      parts.forEach(({ solids, band, h, aura, id, obj, crown }) => {
+        const leader = id === v.leader
+        if (crown) crown.visible = leader
         obj.visible = !isolated || v.focus.has(id)
-        const active = v.selected === id || v.failed.has(id) || v.weakest === id
+        const active = leader || v.selected === id || v.failed.has(id) || v.weakest === id
         const dim = v.emphasis && !v.focus.has(id)
-        const hue = v.failed.has(id) ? '#ff375f' : v.weakest === id ? '#ff7844' : h
+        const hue = leader ? v.color : v.failed.has(id) ? '#ff375f' : v.weakest === id ? '#ff7844' : h
         const brightness = dim ? 0.24 : v.failed.has(id) ? 0.47 : 1
         solids.forEach(m => m.material.color.setScalar(brightness))
         band.visible = active

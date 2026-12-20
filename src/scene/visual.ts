@@ -28,6 +28,8 @@ export function visualize(
     }
   }
   return {
+    leader: '',
+    log: [] as number[],
     exploring: mode === 'explore',
     rate: trace ? rate : 200,
     weakest: trace ? weakest : '',

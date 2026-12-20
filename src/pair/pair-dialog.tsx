@@ -17,7 +17,7 @@ export function PairButton({ pair: p }: { pair: Pair }) {
         <span>{p.live ? (p.paused ? 'Paused' : p.status ? 'Retrying' : 'Live') : 'Pair'}</span>
       </button>
       {p.open && p.available && (
-        <Modal title="Explore together" close={() => p.show(false)}>
+        <Modal title="Explore together" close={p.dismiss}>
           <p>
             Share this public map for up to 15 minutes. Anyone with the link can control selections, trace steps
             and simulated failures. Share it privately.

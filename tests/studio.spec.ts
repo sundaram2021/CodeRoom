@@ -76,7 +76,9 @@ test('private Raft lab elects, replicates, partitions and heals without uploadin
   })
   await page.getByText('Play Raft lab').click()
   await page.getByText('Elect #1').click()
+  await expect(page.locator('[data-node=v0]')).toContainText('Leader')
   await page.getByText('Append entry').click()
+  await expect(page.locator('[data-node=v2]')).toContainText('Log 1')
   await expect(page.locator('.console-line')).toContainText('committed on 5')
   for (const i of [3, 4, 5]) {
     await page
@@ -86,9 +88,12 @@ test('private Raft lab elects, replicates, partitions and heals without uploadin
     await page.getByText('Isolate #' + i).click()
   }
   await expect(page.locator('.console-line')).toContainText('Quorum lost')
+  await expect(page.locator('[data-node=v2]')).toContainText('Isolated')
+  await expect(page.locator('[data-leader=true]')).toHaveCount(0)
   await page.getByText('Heal network').click()
   await page.getByText('Elect #5').click()
   await expect(page.locator('.console-line')).toContainText('won 5 votes')
+  await expect(page.locator('[data-node=v4]')).toContainText('Leader')
   expect(urls.filter(u => u.includes('/api/ask') || u.includes('github.com'))).toEqual([])
 })
 test('mobile lab can scroll to source, change fault and reach the follow-up form', async ({ page }) => {
@@ -112,10 +117,13 @@ test('two peers use one invitation and synchronize in both directions', async ({
     await a.getByText('Create invitation').click()
     const output = a.getByLabel('Pairing output')
     await expect(output).toBeVisible({ timeout: 12000 })
+    let joins = 0
+    await b.route('**/api/pair', r => (++joins === 1 ? r.fulfill({ status: 503, body: '{}' }) : r.continue()))
     await b.goto(await output.inputValue())
     await b.getByText('Join session').click()
     await a.getByText('Continue exploring').click()
     for (const page of [a, b]) await expect(page.locator('.pair.active')).toBeVisible({ timeout: 20000 })
+    expect(joins).toBeGreaterThan(1)
     await a.locator('[data-node=checkout]').click()
     await expect(b.locator('.side h2')).toContainText('Checkout')
     await b.getByText('Fail node').click()

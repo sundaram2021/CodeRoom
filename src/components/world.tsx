@@ -68,6 +68,7 @@ export function World({ g }: { g: Game }) {
           <button
             key={n.id}
             data-node={n.id}
+            data-leader={g.visual.leader === n.id || undefined}
             className={
               'tag ' +
               (g.visual.failed.has(n.id) || g.visual.weakest === n.id
@@ -89,7 +90,7 @@ export function World({ g }: { g: Game }) {
             }}
             title={n.name + ' · ' + n.language}
           >
-            {g.mode === 'trace' && g.path.includes(n.id) ? (
+            {g.room.stage === 'raft' ? null : g.mode === 'trace' && g.path.includes(n.id) ? (
               <b>{g.path.indexOf(n.id) + 1}</b>
             ) : g.missions.found.includes(n.id) ? (
               <b>✓</b>
@@ -97,6 +98,13 @@ export function World({ g }: { g: Game }) {
               <i style={{ background: colors[n.shape] }} />
             )}
             {portrait && n.name === 'Recommendations' ? 'Recs' : n.name}
+            {g.room.stage === 'raft' &&
+              ' · ' +
+                (g.visual.failed.has(n.id)
+                  ? 'Isolated'
+                  : g.visual.leader === n.id
+                    ? 'Leader'
+                    : 'Log ' + g.visual.log[g.path.indexOf(n.id)])}
             {g.mode === 'simulate' && g.failed.includes(n.id) ? ' · Off' : ''}
             {g.mode === 'simulate' && g.affected.includes(n.id) && !g.failed.includes(n.id) ? ' · Risk' : ''}
             {g.visual.weakest === n.id ? ' · Saturated' : ''}

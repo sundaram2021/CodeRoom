@@ -3,6 +3,7 @@ import type { View } from './view'
 export type Rail = {
   curve: QuadraticBezierCurve3
   length: number
+  reverse: boolean
   active: boolean
   moving: boolean
   color: string
@@ -53,7 +54,7 @@ export function packets(host: HTMLElement, routes: Rail[], view: View) {
       if (!r.moving) return
       const [x, y, cx, cy, ex, ey] = pos[i]
       if (r.length > 3.5) {
-        const a = Math.atan2(ey - y, ex - x)
+        const a = Math.atan2(ey - y, ex - x) + (r.reverse ? Math.PI : 0)
         const px = 0.25 * (x + 2 * cx + ex),
           py = 0.25 * (y + 2 * cy + ey)
         ctx.save()
@@ -71,7 +72,8 @@ export function packets(host: HTMLElement, routes: Rail[], view: View) {
       }
       const count = r.active ? Math.ceil(r.rate / 250) : 1
       for (let j = 0; j < count; j++) {
-        const t = ((time * (r.active ? 3 : 1.35)) / r.length + i * 0.373 + j / count) % 1,
+        const phase = ((time * (r.active ? 3 : 1.35)) / r.length + i * 0.373 + j / count) % 1,
+          t = r.reverse ? 1 - phase : phase,
           s = 1 - t
         const clearance = Math.min(t, s) * r.length
         if (clearance < 1.36) continue

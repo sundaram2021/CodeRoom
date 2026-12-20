@@ -49,6 +49,7 @@ export function connections(scene: T.Scene, edges: Link[], centers: Centers) {
       edge,
       i,
       length,
+      reverse: false,
       active: false,
       blocked: false,
     }
@@ -56,6 +57,7 @@ export function connections(scene: T.Scene, edges: Link[], centers: Centers) {
   function update(v: Visual, isolated: boolean) {
     for (const r of routes) {
       const key = linkId(r.edge)
+      r.reverse = v.leader === r.edge.to
       r.active = v.hot.has(key)
       r.line.visible = r.halo.visible = !isolated || r.active
       r.blocked = v.failed.has(r.edge.to) || v.failed.has(r.edge.from)

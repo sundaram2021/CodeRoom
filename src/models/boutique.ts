@@ -77,3 +77,18 @@ export function voter(k: Kit) {
   k.ring(dark, 0, 1.843, 0, 0.341, 0.05, false)
   k.cyl(k.hue, 0, 1.871, 0, 0.211, 0.089, true)
 }
+
+// The elected voter's beacon stays attached when the rack is dragged.
+export function beacon() {
+  const kit = new Kit(gold)
+  kit.ring(gold, 0, 2.13, 0, 0.435, 0.042)
+  kit.cyl('#cc8d31', 0, 2.22, 0, 0.399, 0.18, false, 0, 0.446, 12)
+  for (let i = 0; i < 6; i++) {
+    const angle = (Math.PI * i) / 3
+    const x = 0.375 * Math.cos(angle),
+      z = 0.375 * Math.sin(angle)
+    kit.cyl(gold, x, 2.425, z, 0.173, 0.355, true, 0, 0.035, 5)
+    kit.cyl(white, x, 2.621, z, 0.056, 0.079, true, 0, 0.047, 6)
+  }
+  return kit.assemble()
+}

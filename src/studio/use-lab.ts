@@ -45,17 +45,8 @@ export function useLabState(props: Fields) {
   const traffic = pressure(scene, ids, rate, copies, fault, buffer, cache)
   const selected = scene.nodes.find(n => n.id === id)!
   const visual = useMemo(
-    () =>
-      picture(
-        scene,
-        ids,
-        id,
-        fault,
-        flow ? rate : 260,
-        flow ? traffic.weak : '',
-        cluster.offline.map(i => 'v' + i),
-      ),
-    [scene, ids, id, fault, rate, flow, traffic.weak, cluster.offline],
+    () => picture(scene, ids, id, fault, flow ? rate : 260, flow ? traffic.weak : '', cluster),
+    [scene, ids, id, fault, rate, flow, traffic.weak, cluster],
   )
   useEffect(() => {
     g.bookmark.current = {

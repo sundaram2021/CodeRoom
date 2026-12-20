@@ -24,7 +24,7 @@ export function useLabState(props: Fields) {
   const topic = useStateField('topic', props.topic)
   const r = revision(g.room, rev)
   const [cluster, setCluster] = useState(start)
-  const [running, play] = useState(false)
+  const [running, play] = useState(() => !!g.idea?.play && !matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [follow, track] = useState(false)
   const [speed, setSpeed] = useState(1)
   const [copies, scale] = useState<Record<string, number>>(p.saved?.copies ?? {})

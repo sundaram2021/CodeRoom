@@ -1,3 +1,4 @@
+import { CameraMenu } from '../components/camera-menu'
 import { useEffect, useState } from 'react'
 import { Maximize2, Minimize2, Plus, Minus, RotateCcw, View, Volume2, VolumeX } from 'lucide-react'
 import { useLab } from './use-lab'
@@ -48,7 +49,7 @@ export function Stage() {
         </span>
         <h2>{msg}</h2>
       </div>
-      <div className="cinema-tools glass">
+      <CameraMenu>
         <button aria-label="Camera in" onClick={() => g.control('in')}>
           <Plus size={16} />
         </button>
@@ -70,10 +71,16 @@ export function Stage() {
         <button aria-label="Sound effects" aria-pressed={sound} onClick={() => mute(!sound)}>
           {sound ? <Volume2 size={16} /> : <VolumeX size={16} />}
         </button>
-        <button aria-label="Cinema mode" aria-pressed={theater} onClick={() => cinema(!theater)}>
-          {theater ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-        </button>
-      </div>
+      </CameraMenu>
+      <button
+        className="glass cinema-trigger"
+        title="Cinema mode"
+        aria-label="Cinema mode"
+        aria-pressed={theater}
+        onClick={() => cinema(!theater)}
+      >
+        {theater ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+      </button>
       <div className={'ticker' + (l.result.failed ? ' warning' : '')}>
         <i />
         {l.raft

@@ -117,8 +117,12 @@ export function Help({ close }: { close: () => void }) {
   return (
     <Modal title="Explore your room" close={close}>
       <p>
-        Enter a component to map files, then open a file to map its functions. Code lens isolates a selection and
-        puts source lines on the map. Play missions without touching a running system.
+        Tap the arrow on a suggested question to try it. Select a component for new questions, or open More ideas.
+        Browse lists the code in this map. Tools opens traces, simulations and missions.
+      </p>
+      <p>
+        Enter a component to map files, then open a file to map its functions. Code lens shows the lines behind a
+        connection.
       </p>
       {[
         'Orbit|Drag background',

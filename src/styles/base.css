@@ -33,8 +33,8 @@ i {display:inline-block;width:6px;height:6px;flex:none;border-radius:50%}
 kbd {font-size:11px;border:1px solid #ffffff1c;padding:2px 5px;border-radius:5px;background:#ffffff04;white-space:nowrap}
 .primary,.secondary,.actions button {height:34px;border:1px solid #ffffff1b;padding:0 13px;white-space:nowrap}
 .secondary,.actions button {background:#ffffff05;color:#e3eeed}
-.primary,.ask button {color:#092c24;background:linear-gradient(170deg,#89f5cd,#52dbae);box-shadow:0 2px 10px #1396661c,inset 0 1px #fff5;font-weight:630}
-.primary:hover:not(:disabled),.ask button:hover:not(:disabled) {filter:brightness(1.08);color:#092c24}
+.primary {color:#092c24;background:linear-gradient(170deg,#89f5cd,#52dbae);box-shadow:0 2px 10px #1396661c,inset 0 1px #fff5;font-weight:630}
+.primary:hover:not(:disabled) {filter:brightness(1.08);color:#092c24}
 .primary:disabled {opacity:.6;color:#fff}
 .wide {width:100%;height:40px;margin-top:12px}
 .glass,dialog {background:#142326f7;border:1px solid #ffffff1a;box-shadow:0 5px 18px #0003,inset 0 1px #ffffff05;border-radius:13px}

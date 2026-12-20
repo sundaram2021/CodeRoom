@@ -1,70 +1,118 @@
-import { useState } from 'react'
-import { ArrowUp, Sparkles, Route, Activity, Compass } from 'lucide-react'
+import { useMemo, useState, useRef } from 'react'
+import { ArrowRight, Sparkles, ChevronRight, Shuffle, Pencil, X, Lightbulb } from 'lucide-react'
 import type { Game } from '../hooks/use-playground'
+import { questions, type Idea } from '../guide/questions'
+import { Modal } from './dialogs'
+
 export function Prompt({ g }: { g: Game }) {
-  const [question, set] = useState('')
-  function submit(text: string) {
-    if (text.trim()) {
-      g.query(text.slice(0, 400))
-      set('')
-    }
-  }
-  const get = (id: string) => g.room.nodes.find(n => n.id === id)?.name
-  const first = get(g.suggested[0]),
-    last = get(g.suggested.at(-1)!)
-  const next = get(g.selected) || (g.sample ? 'Redis' : last)
-  const suggestions = [
-    {
-      icon: Route,
-      label: g.sample ? 'Trace checkout' : g.room.layer ? 'Follow references' : 'Trace a path',
-      q: (g.room.layer ? 'Trace a static path from ' : 'Trace a request from ') + first + ' to ' + last,
-    },
-    g.room.layer || g.suggested.length < 2
-      ? { icon: Activity, label: 'Explain ' + next, q: 'Explain ' + next + ' and show me the source.' }
-      : { icon: Activity, label: 'What if ' + next + ' fails?', q: 'What if ' + next + ' fails?' },
-    {
-      icon: Compass,
-      label: g.room.layer ? 'Teach me this map' : 'Teach me this repo',
-      q: 'Teach me this repo. Build a guided tour and a mission from ' + first + ' to ' + last + '.',
-    },
-  ]
+  const ideas = useMemo(() => questions(g), [g.room, g.selected, g.mode, g.path, g.failed])
   return (
     <div className="prompt-area">
-      {(g.mode !== 'trace' || g.path.length < 2 || g.question) && (
-        <div className="suggestions">
-          {suggestions.map(
-            ({ icon: Icon, label, q }, i) =>
-              (g.suggested.length > 1 || i === 1) && (
-                <button key={i} onClick={() => submit(q)} title={q}>
-                  <Icon size={13} />
-                  <span className="elide">{label}</span>
-                </button>
-              ),
-          )}
-        </div>
-      )}
+      <Questions g={g} ideas={ideas} />
+    </div>
+  )
+}
+
+export function Questions({ g, ideas, compact = false }: { g: Game; ideas: Idea[]; compact?: boolean }) {
+  const [open, show] = useState(false)
+  const [draft, write] = useState<string>()
+  const [pick, choose] = useState({ key: '', index: 0 })
+  const input = useRef<HTMLInputElement>(null)
+  const key = ideas.map(i => i.question).join('\n')
+  const index = pick.key === key ? pick.index : 0
+  const idea = ideas[index]
+  const editing = draft !== undefined
+  const text = draft ?? idea?.question ?? ''
+  function submit(chosen?: Idea) {
+    show(false)
+    write(undefined)
+    if (chosen?.run) chosen.run()
+    else if (chosen) g.query(chosen.question, chosen)
+    else if (text.trim()) g.query(text)
+  }
+  const another = () => choose({ key, index: (index + 1) % ideas.length })
+  const toggle = () => {
+    write(editing ? undefined : '')
+    if (!editing) input.current?.focus()
+    else input.current?.blur()
+  }
+  return (
+    <div className={compact ? 'next-question' : 'start-question'}>
       <form
-        className="ask"
+        className="question-form"
         onSubmit={e => {
           e.preventDefault()
-          submit(question)
+          submit(!editing || text === idea?.question ? idea : undefined)
         }}
       >
-        <Sparkles className="sparkle" size={20} />
+        <Sparkles size={compact ? 15 : 19} />
         <input
+          ref={input}
           id="ask"
           maxLength={400}
-          aria-label="Ask CodeRoom"
+          aria-label={compact ? 'Follow up' : 'Ask CodeRoom'}
           autoComplete="off"
-          value={question}
-          placeholder="Ask about this architecture…"
-          onChange={e => set(e.target.value)}
+          value={text}
+          title={text}
+          placeholder={compact ? 'Ask a follow-up…' : 'Ask about this code…'}
+          onFocus={e => {
+            if (!editing) e.target.select()
+          }}
+          onClick={e => {
+            if (!editing) e.currentTarget.select()
+          }}
+          onKeyDown={e => {
+            if (e.key === 'Escape') {
+              write(undefined)
+              e.currentTarget.blur()
+              e.stopPropagation()
+            }
+          }}
+          onChange={e => write(e.target.value)}
         />
-        {!question && <kbd>⌘ K</kbd>}
-        <button aria-label="Ask" disabled={!question.trim()}>
-          <ArrowUp size={20} />
+        <button
+          className="primary"
+          aria-label={compact ? 'Update workspace' : 'Ask'}
+          title={text}
+          disabled={!text.trim()}
+        >
+          {!compact && <span>{editing ? 'Ask' : 'Show me'}</span>}
+          <ArrowRight size={17} />
         </button>
       </form>
+      <div className="question-links">
+        {ideas.length > 1 && (
+          <button onClick={() => show(true)}>
+            <Lightbulb size={14} />
+            More ideas
+          </button>
+        )}
+        {!editing && ideas.length > 1 && !compact && (
+          <button onClick={another}>
+            <Shuffle size={14} />
+            Shuffle
+          </button>
+        )}
+        <button onClick={toggle}>
+          {editing ? <X size={14} /> : <Pencil size={13} />}
+          {editing ? 'Suggestions' : 'Ask my own'}
+        </button>
+      </div>
+      {open && (
+        <Modal title="Try a question" close={() => show(false)}>
+          <div className="idea-list">
+            {ideas.map(i => (
+              <button key={i.question} onClick={() => submit(i)}>
+                <span>
+                  <strong>{i.label}</strong>
+                  <small>{i.label !== i.question ? i.question : null}</small>
+                </span>
+                <ChevronRight size={16} />
+              </button>
+            ))}
+          </div>
+        </Modal>
+      )}
     </div>
   )
 }

@@ -2,8 +2,9 @@ import { preset } from './presets'
 import { createLibrary, defineComponent, reactive } from '@openuidev/react-lang'
 import { z } from 'zod/v4'
 import type { FunctionComponent } from 'react'
-import { useState } from 'react'
-import { BookOpen, ArrowUp, CodeXml } from 'lucide-react'
+import { Questions } from '../components/prompt'
+import { nextQuestions } from '../guide/next-question'
+import { BookOpen } from 'lucide-react'
 import { Stage } from './stage'
 import { Transport, SourceStrip } from './transport'
 import { Basket, Faults, Capacity, Callers } from './experiments'
@@ -66,7 +67,13 @@ const root = defineComponent({
   }),
   component: function Studio({ props, renderNode }) {
     const l = useLabState(props)
-    const [question, set] = useState('')
+    const extra = new Set([
+      'Compare',
+      'Neighbors',
+      ...(l.order || l.raft || l.p.mode === 'review' ? ['Coach'] : []),
+    ])
+    const main = props.tools.filter((_, i) => !extra.has(l.p.tools[i]))
+    const more = props.tools.filter((_, i) => extra.has(l.p.tools[i]))
     return (
       <Lab.Provider value={l}>
         <div className={'studio mode-' + l.p.mode}>
@@ -77,34 +84,20 @@ const root = defineComponent({
             <h2>{props.title}</h2>
             <p>{props.summary}</p>
             <div className="lab-presets">{renderNode(props.presets)}</div>
-            {renderNode(props.tools)}
+            {renderNode(main)}
+            {!!more.length && (
+              <details className="extra-tools">
+                <summary>More details</summary>
+                {renderNode(more)}
+              </details>
+            )}
           </div>
           {renderNode(props.world)}
           <div className="lab-bottom">
             {renderNode(props.timeline)}
             {renderNode(props.evidence)}
           </div>
-          <form
-            className="followup"
-            onSubmit={e => {
-              e.preventDefault()
-              if (question.trim()) l.g.query(question)
-              set('')
-            }}
-          >
-            <CodeXml size={17} />
-            <input
-              id="ask"
-              aria-label="Follow up"
-              placeholder="Change this experiment…"
-              value={question}
-              onChange={e => set(e.target.value)}
-              maxLength={400}
-            />
-            <button aria-label="Update workspace" disabled={!question.trim()}>
-              <ArrowUp size={16} />
-            </button>
-          </form>
+          <Questions g={l.g} ideas={nextQuestions(l)} compact />
         </div>
         {l.reading && <CodeView room={l.r} spot={l.point} close={() => l.read(false)} />}
       </Lab.Provider>

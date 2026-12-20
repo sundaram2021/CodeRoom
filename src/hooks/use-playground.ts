@@ -1,3 +1,4 @@
+import { useQuestion } from './use-question'
 import { link, type Bookmark } from '../studio/bookmark'
 import { opening } from '../studio/blueprint'
 import { usePlayback } from './use-playback'
@@ -32,7 +33,7 @@ export function usePlayground(layers: Layers) {
       .filter((id, i, all) => all.indexOf(id) === i),
   )
   const [panel, show] = useState(
-    () => window.innerWidth >= 800 || (!missions.active && (!!params.get('mode') || !!selected)),
+    () => (!!room.layer && window.innerWidth >= 800) || (!missions.active && (!!params.get('mode') || !!selected)),
   )
   const isTour = mode === 'trace' && params.has('tour')
   const [tour, setTour] = useState<Record<string, string> | undefined>(isTour ? {} : undefined)
@@ -40,13 +41,13 @@ export function usePlayground(layers: Layers) {
   const lens = useState(params.has('lens'))
   const [motion, animate] = useState(true)
   const [labels, label] = useState(true)
-  const [question, ask] = useState(opening(room, params, sample))
   const [spot, setSpot] = useState<{ path: string; line?: number } | null>(null)
   const [zoom, setZoom] = useState(100)
   const view = useRef<{ control: (m: Movement, id?: string) => void } | null>(null)
   const control = (m: Movement, id = selected) => view.current?.control(m, id)
   const path = useMemo(() => route(room, start, end), [room, start, end])
   const { step, seek, playing, play } = usePlayback(path, !!tour)
+  const { question, ask, query, idea } = useQuestion(opening(room, params, sample), play)
   const load = useLoad(room, path, params)
   const affected = useMemo(() => impact(room, failed), [room, failed])
   const mission = mode === 'missions' ? missions.active : undefined
@@ -124,11 +125,6 @@ export function usePlayground(layers: Layers) {
       toggle(id)
     } else inspect(id)
   }
-  function query(text: string) {
-    show(true)
-    ask(text.trim())
-    play(false)
-  }
   const share = () =>
     link(
       snapshot(layers, mode, selected, start, end, failed, load, mission, tour, lens[0]),
@@ -171,6 +167,7 @@ export function usePlayground(layers: Layers) {
     labels,
     label,
     question,
+    idea,
     ask,
     query,
     zoom,

@@ -4,7 +4,7 @@ import { route } from '../graph/paths'
 import { design, defaults, modes, type Design, type Mode, type Tool } from './blueprint'
 
 // Rebuild every binding against the local graph. No model-generated HTML, URLs or expressions.
-export function compose(text: string, room: Room, question: string, partial = false) {
+export function compose(text: string, room: Room, question: string, partial = false, guided?: Design) {
   const root = text.match(/^\s*root\s*=\s*Studio\((.*),\s*\[([\w,\s]+)\]\s*\)\s*$/m)
   if (!root) return
   try {
@@ -29,6 +29,8 @@ export function compose(text: string, room: Room, question: string, partial = fa
     if (['path', 'flow', 'lesson'].includes(kind) && !route(room, a, b).length) return
     const plan = design(room, kind, a, b, question)
     if (plan.mode !== kind) return
+    // A picked question must keep its path even if the model supplies a different valid route.
+    if (guided && (guided.mode !== kind || guided.ids.join('.') !== plan.ids.join('.'))) return
     const tools = new Set<Tool>()
     for (const ref of refs) {
       if (!ref) continue
@@ -62,6 +64,10 @@ export function compose(text: string, room: Room, question: string, partial = fa
       tools.add(name)
     }
     if (!tools.size) return
+    if (guided) {
+      plan.fault = guided.fault
+      plan.rate = guided.rate
+    }
     for (const t of defaults[kind].slice(0, kind === 'path' ? 1 : 2)) tools.add(t)
     // A simulation should always open with its controls in view.
     const controls = kind === 'raft' ? ['Cluster' as const] : []

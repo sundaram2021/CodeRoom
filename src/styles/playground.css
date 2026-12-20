@@ -14,32 +14,11 @@ main:has(.scene canvas)::before {content:"";position:absolute;inset:0;pointer-ev
 .planar .tag {transform:translate(-50%,-50%)}
 .fallback,.loading {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:var(--sub)}
 .fallback {top:79px;font-size:11px}
-nav {display:flex;padding:4px;position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:3;gap:3px}
-nav button {height:32px;gap:8px;color:#b8c8c8;font-size:12.5px;padding:0 15px;white-space:nowrap}
-nav button[aria-pressed=true],nav button[aria-pressed=true]:hover {color:#a1f6d6;background:#21463f;box-shadow:inset 0 0 0 1px #7de9c034}
-nav button[aria-pressed=true] svg {color:var(--accent)}
-.expand {position:absolute;top:19px;left:18px;z-index:3;width:39px;height:39px}
 .view-tools {position:absolute;z-index:3;right:17px;top:47%;transform:translateY(-50%);display:flex;flex-direction:column;gap:1px;
   padding:4px;align-items:center}
 .view-tools .icon {width:34px;height:35px;color:#b4c8c8}
 .view-tools [aria-pressed=true] {color:var(--accent)}
 .zoom {color:#acc0c0;line-height:18px;padding:1px 2px;font-size:10px}
-.prompt-area {position:absolute;bottom:39px;left:50%;transform:translateX(-50%);width:min(600px,80%);z-index:4}
-.ask {display:flex;height:55px;align-items:center;gap:13px;padding:0 10px 0 17px;background:linear-gradient(100deg,#1b3335,#122227);
-  border:1px solid #74baab8a;box-shadow:0 7px 24px #0005,0 0 0 4px #73f4c80b,inset 0 1px #ffffff08;border-radius:16px}
-.ask:focus-within {border-color:#73eeca;box-shadow:0 0 0 4px #64edba1c}
-.ask button {height:34px;width:34px;border-radius:10px;border:1px solid #ffffff24}
-.ask button:disabled {color:#11352d;opacity:.78}
-.ask input {font-size:14px}
-.ask input::placeholder {color:#a1b5b9}
-.sparkle {color:#7ff1c5;fill:#59f3a940}
-.suggestions {display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:12px}
-.suggestions button {background:#122226;border:1px solid #ffffff1c;font-size:11.5px;color:#c4d5d5;
-  border-radius:20px;padding:7px 11px;max-width:38%;gap:6px}
-.suggestions svg {color:#87d6bc}
-.suggestions button:hover:not(:disabled){background:#1c3c39;border-color:#6de6ba83}
-.hint {position:absolute;bottom:11px;left:50%;transform:translateX(-50%);color:#8aa2a5;font-size:11px;
-  white-space:nowrap;display:flex;align-items:center;gap:6px;pointer-events:none}
 .scene.planar {inset:68px 18px 145px}
 .planar .tag {visibility:visible!important;transform:translate(-50%,-50%)!important}
 @media (max-width:580px){ .scene.planar {inset:90px 12px 115px} }

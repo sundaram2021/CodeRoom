@@ -19,6 +19,7 @@ export const request = z.object({
   studio: z
     .object({
       mode: z.enum(['order', 'flow', 'lesson', 'impact', 'path', 'review', 'raft']),
+      guided: z.boolean().optional(),
       order: z.boolean(),
       raft: z.boolean(),
       review: z.number().int().positive().optional(),

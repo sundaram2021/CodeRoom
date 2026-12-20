@@ -1,3 +1,4 @@
+import { guidedPlan } from '../guide/questions'
 import { restore, savedQuestion } from './bookmark'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Game } from '../hooks/use-playground'
@@ -23,8 +24,11 @@ export function useDesign(g: Game, previous?: Design) {
     [question, room],
   )
   const base = useMemo(
-    () => savedDesign ?? suggest(room, question, selected, g.suggested, previous),
-    [room, question, selected],
+    () =>
+      savedDesign ??
+      (g.idea && guidedPlan(room, g.idea)) ??
+      suggest(room, question, selected, g.suggested, previous),
+    [room, question, selected, g.idea],
   )
   const [data, set] = useState<ResponsePlan>({ design: base })
   const [state, status] = useState('Asking Nebius…')
@@ -40,6 +44,9 @@ export function useDesign(g: Game, previous?: Design) {
     const key = JSON.stringify([
       selected,
       question,
+      g.idea?.mode,
+      g.idea?.from,
+      g.idea?.to,
       previous?.title,
       previous?.ids,
       previous?.fault,
@@ -83,13 +90,14 @@ export function useDesign(g: Game, previous?: Design) {
         const edges = room.edges.map(e => [e.from, e.to])
         const body = {
           question,
-          selected,
+          selected: g.idea?.from || selected,
           nodes,
           edges,
           layer: room.layer ?? 'components',
           itinerary: base.ids.length > 1 ? base.ids : undefined,
           studio: {
             mode: base.mode,
+            guided: !!g.idea,
             order,
             raft: !!raft,
             review: room.review?.number,
@@ -120,7 +128,13 @@ export function useDesign(g: Game, previous?: Design) {
             throw Error('Answer too large.')
           }
           if (!value.includes('\n')) continue
-          const plan = compose(text.slice(0, text.lastIndexOf('\n')), room, question, true)
+          const plan = compose(
+            text.slice(0, text.lastIndexOf('\n')),
+            room,
+            question,
+            true,
+            g.idea ? base : undefined,
+          )
           if (plan && last !== JSON.stringify(plan) && !locked.current) {
             last = JSON.stringify(plan)
             status('Nebius · streaming')
@@ -128,7 +142,7 @@ export function useDesign(g: Game, previous?: Design) {
           }
         }
         if (text.includes('\n!interrupted')) throw Error('Response interrupted.')
-        const design = compose(text, room, question)
+        const design = compose(text, room, question, false, g.idea ? base : undefined)
         const board = design
           ? undefined
           : parsePlan(
@@ -145,7 +159,12 @@ export function useDesign(g: Game, previous?: Design) {
       } catch (e) {
         if (op.signal.aborted) return
         const guide = import.meta.env.ROOM_GUIDE
-        if (guide && room.sha === guide.sha && question === guide.question && g.sample) {
+        if (
+          guide &&
+          room.sha === guide.sha &&
+          (question === guide.question || (g.idea?.mode === 'order' && !base.fault)) &&
+          g.sample
+        ) {
           if (guide.design) {
             set({ design: guide.design })
             status('Nebius · saved example')
@@ -159,7 +178,7 @@ export function useDesign(g: Game, previous?: Design) {
     }
     void run()
     return () => op.abort()
-  }, [room, question, selected, attempt])
+  }, [room, question, selected, attempt, g.idea])
   return {
     data,
     reason,

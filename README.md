@@ -4,17 +4,19 @@
 
 [**Try CodeRoom**](https://coderoom-six.vercel.app) · [Run checkout](https://coderoom-six.vercel.app/?lab=order) · [Replay a shipping failure](https://coderoom-six.vercel.app/?lab=order&at=3&fail=shipping) · [Follow a call](https://coderoom-six.vercel.app/?in=checkout.n0&node=s230&lens=1)
 
-**Explore a repository by playing through it.** Ask what happens when checkout fails. CodeRoom builds an interactive 3D experiment with a timeline, controls and the source lines behind each step.
+**Explore a repository by playing through it.** Start with a suggested question, then follow the request or break a dependency. CodeRoom builds an interactive 3D experiment with a timeline, controls and the source lines behind each step.
 
 [![Checkout stopped after payment at the shipping call](docs/checkout.jpg)](https://coderoom-six.vercel.app/?lab=order&at=3&fail=shipping)
 
 ## Try it in a minute
 
-1. Open **Run checkout lab** and press **Place order**. Follow the courier from the storefront to the receipt. Use **Follow camera** or scrub the timeline.
-2. Select **Shipping** under **Inject failure**. Replay checkout. The card has been charged, shipping has failed and the cart is still full. Click the source strip to inspect [the return at line 260](https://github.com/GoogleCloudPlatform/microservices-demo/blob/a90a1c8ae12a847ede134c2c2731e7af721cd437/src/checkoutservice/main.go#L252-L286).
-3. Set recovery to **Simulate refund** and replay. This is a hypothetical change. The pinned revision has no visible reversal in that function.
-4. Ask “Now test 800 requests per second from Frontend to Payment.” Increase Payment capacity and watch the constraint move to Checkout.
-5. Choose **Inspect OpenUI** in the workspace header to see how the validated program connects controls, state and the source query.
+1. Open [CodeRoom](https://coderoom-six.vercel.app) and press **Show me**. Follow the courier through checkout. With reduced motion enabled, press **Place order** to start.
+2. Tap the arrow beside **What if shipping fails?** Payment goes through, the shipment fails and the cart stays full. Open the [source at the shipping call](https://github.com/GoogleCloudPlatform/microservices-demo/blob/a90a1c8ae12a847ede134c2c2731e7af721cd437/src/checkoutservice/main.go#L258-L263) to see why.
+3. Try **What if we refund the charge?** The refund is hypothetical. This revision returns an error before cleanup.
+4. Open **More ideas → Find the bottleneck**. Increase Payment capacity and watch the constraint move to Checkout.
+5. Choose **Inspect OpenUI** in the workspace header to see how the program connects controls, state and the source query.
+
+**Browse** lists components, files or functions. **Tools** opens tracing, simulation and missions. The camera button holds view controls. Select any component to change the suggested question. **Shuffle** rotates the options, and **Ask my own** lets you write a custom question.
 
 ## Explore another repository
 
@@ -22,9 +24,9 @@
 
 | Try this | What you can do |
 | --- | --- |
-| **Teach me this repo** | Follow a route through real references, inspect source and try a mission for 100 XP. |
-| **What if Redis fails?** | See upstream callers at risk, then reproduce the failure on the map. |
-| Import [distributed-cache](https://github.com/sundaram2021/distributed-cache) and choose **Play Raft lab** | Elect a leader, follow the gold replication links, partition voters and restore quorum. Check the source alongside the exercise. |
+| **More ideas → Teach me this repo** | Follow a route through real references, inspect source and try a mission for 100 XP. |
+| **More ideas → What if Redis fails?** | See upstream callers at risk, then reproduce the failure on the map. |
+| Import [distributed-cache](https://github.com/sundaram2021/distributed-cache) and press **Show me** on the election question | Elect a leader, follow the gold replication links, partition voters and restore quorum. Check the source alongside the exercise. |
 | Import [Online Boutique PR #3592](https://github.com/GoogleCloudPlatform/microservices-demo/pull/3592) | Switch between merge base and head, read the patch, check inferred dependency changes and review affected callers. |
 | **Pair** | Open a public map and share a private invitation link. Two browsers can select services, trace a request or switch off dependencies together. |
 | **Share** | Replay a snapshot without the original question or another model request. Saved experiment settings include the timeline position, failure, recovery and traffic controls. |
@@ -51,6 +53,8 @@ Open the URL printed by Vite. All exploration tools work without an API key.
 For a portable version, run `npm run standalone` and open `standalone/coderoom.html`. You can also download **coderoom-playground** from the [latest successful workflow](https://github.com/sundaram2021/CodeRoom/actions/workflows/verify.yml), unzip it and open the HTML file. That build includes a saved Nebius checkout example when the live integration check ran. Other offline queries use local graph rules. Public imports and uncached source previews need internet access.
 
 ## Ask CodeRoom
+
+[Suggested questions](src/guide) use local graph traversal and the current experiment state. The app suggests paths that exist in the map, callers of the selected node, or a next step such as restoring a failed service. Changing suggestions never calls a model. Starting a public workspace sends the chosen question to Nebius. Local actions like scaling a replica or switching PR revisions run in the existing workspace.
 
 Copy `.env.example` to `.env.local`, set `NEBIUS_OPENUI_API_KEY` and restart Vite for live AI responses. Override `NEBIUS_MODEL` to choose another available Nebius chat model.
 

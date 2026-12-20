@@ -3,19 +3,8 @@ import { PairButton } from './pair/pair-dialog'
 import { Answer } from './ai/answer'
 import { createRoot } from 'react-dom/client'
 import { useState } from 'react'
-import {
-  ChevronDown,
-  Share2,
-  GitBranch,
-  CircleHelp,
-  PanelLeftOpen,
-  Box,
-  Gamepad2,
-  Route,
-  FlaskConical,
-  Plus,
-  Mouse,
-} from 'lucide-react'
+import { ChevronDown, Share2, GitBranch, CircleHelp, Plus } from 'lucide-react'
+import { MapMenu } from './components/map-menu'
 import { useImport, type Importer } from './hooks/use-import'
 import { useLayers, type Layers } from './hooks/use-layers'
 import { useKeys } from './hooks/use-keys'
@@ -38,12 +27,7 @@ import './styles/mobile.css'
 import './styles/learn.css'
 import './styles/studio.css'
 
-const modes = [
-  ['explore', 'Explore', Box],
-  ['trace', 'Trace', Route],
-  ['simulate', 'Simulate', FlaskConical],
-  ['missions', 'Missions', Gamepad2],
-] as const
+import './styles/guide.css'
 function LayersView({ imp }: { imp: Importer }) {
   const layers = useLayers(imp)
   return <Workspace imp={imp} layers={layers} key={layers.urlKey} />
@@ -80,7 +64,7 @@ function Workspace({ imp, layers }: { imp: Importer; layers: Layers }) {
             <span>Import repo</span>
           </button>
           <button
-            className="primary"
+            className="secondary"
             disabled={room.local || location.protocol === 'file:'}
             title={
               location.protocol === 'file:'
@@ -104,29 +88,10 @@ function Workspace({ imp, layers }: { imp: Importer; layers: Layers }) {
           <>
             {g.panel && <Sidebar g={g} />}
             <main>
-              {!g.panel && (
-                <IconButton
-                  className="glass expand"
-                  label="Open panel"
-                  icon={PanelLeftOpen}
-                  onClick={() => g.show(true)}
-                />
-              )}
-              <nav className="glass">
-                {modes.map(([key, label, Icon]) => (
-                  <button key={key} aria-pressed={g.mode === key} onClick={() => g.change(key)}>
-                    <Icon size={16} />
-                    {label}
-                  </button>
-                ))}
-              </nav>
+              <MapMenu g={g} />
               <World g={g} />
               {g.mode === 'missions' && g.missions.active ? <MissionDock g={g} /> : <Prompt g={g} />}
               {g.mode === 'trace' && !g.question && <TraceDock g={g} />}
-              <div className="hint">
-                <Mouse size={14} />
-                Drag to orbit <span>·</span> Drag a model to move it <span>·</span> Scroll to zoom
-              </div>
             </main>
           </>
         )}

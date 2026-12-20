@@ -1,0 +1,81 @@
+.map-menu,.camera-menu {position:absolute;top:18px;z-index:5}
+.map-menu {left:18px;display:flex;gap:7px}
+.map-menu>.glass,.camera-menu summary {color:#c3d7d7;font-weight:500;letter-spacing:normal;text-transform:none;
+  height:37px;padding:0 13px;display:flex;align-items:center;margin:0;font-size:12px;border-radius:11px}
+.map-menu>.glass:hover,.camera-menu[open] summary,.camera-menu summary:hover {background:#1d383b;border-color:#638480}
+.camera-menu {right:18px}
+.camera-menu summary {justify-content:center;width:38px;padding:0;list-style:none}
+.camera-menu summary::-webkit-details-marker {display:none}
+.camera-menu .view-tools {top:44px;right:0;transform:none}
+main>.lens {right:65px;top:18px}
+.prompt-area {width:min(614px,93%);position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:4}
+.question-form {display:flex;align-items:center;gap:13px;height:60px;padding:9px 10px 9px 19px;box-sizing:border-box;
+  border-radius:17px;background:linear-gradient(125deg,#1b3638,#112428);
+  box-shadow:0 6px 24px #030f1382,0 0 0 4px #9efdd807,inset 0 1px #ffffff07;border:1px solid #74baab78}
+.question-form>svg {color:var(--accent);fill:#6eebc929}
+.question-form:focus-within {border-color:var(--accent)}
+.question-form input {width:100%;color:#f3fdfb;font-size:15px;letter-spacing:-.15px;cursor:text;text-overflow:ellipsis}
+.question-form .primary {height:100%;border-radius:10px;flex:none}
+.question-links {display:flex;gap:14px;align-items:center;justify-content:center;margin-top:7px}
+.question-links button {gap:6px;font-size:12px;color:#b3c7c8;padding:7px}
+.question-links button:hover {color:var(--accent)}
+.idea-list {display:flex;flex-direction:column;margin:12px -9px 0}
+.idea-list button {width:100%;gap:16px;padding:14px 12px;text-align:left;justify-content:space-between}
+.idea-list button+button {border-top:1px solid var(--line)}
+.idea-list span {flex:1;overflow-wrap:anywhere}
+.idea-list svg {color:var(--accent)}
+.idea-list strong {font-weight:560;font-size:14px}
+.idea-list small {margin:4px 0 0;line-height:1.4;font-size:12px;font-weight:400}
+.idea-list small:empty {display:none}
+.idea-list button:hover {background:#1d3b3a}
+main:has(.trace-dock) .prompt-area {bottom:14px}
+main:has(.trace-dock) .question-form {height:46px;padding:5px 7px 5px 12px}
+main:has(.trace-dock) .question-links {margin-top:0}
+main .trace-dock {bottom:98px}
+.extra-tools {margin-top:14px}
+.extra-tools summary {padding:12px 2px;border-top:1px solid var(--line);text-transform:none;letter-spacing:0;font-size:13px;color:var(--accent)}
+.next-question {grid-area:2/1/3/2;align-self:center;margin:0 14px;min-width:0}
+.next-question .question-form {padding:7px 7px 7px 11px;gap:7px;border-radius:12px;height:47px}
+.next-question .primary {width:31px;padding:0}
+.next-question .question-form input {font-size:12.5px;letter-spacing:-.15px}
+.next-question .question-links {margin-top:2px;gap:6px}
+.next-question .question-links button {font-size:11.5px}
+@media (max-width:850px){
+ .next-question {order:2;margin:10px 12px 0;flex:none}
+ .next-question .question-form input {font-size:14px}
+ .lab-tools {padding-top:10px}
+}
+@media (max-width:799px){
+ .map-menu {left:10px}
+ .camera-menu {right:10px}
+ .map-menu,.camera-menu {top:10px}
+ .map-menu>.glass {padding:0 10px}
+ main>.lens {right:54px;top:10px;height:37px}
+ .prompt-area {bottom:max(12px,env(safe-area-inset-bottom))}
+ .workspace:has(.prompt-area)>.side {bottom:calc(113px + env(safe-area-inset-bottom));border-radius:0 0 16px 0}
+ .question-form {height:54px;padding:7px 8px 7px 14px;gap:8px}
+ .question-form input {font-size:14px}
+ .question-links {gap:8px;margin-top:4px}
+ .question-links button {padding:9px 5px}
+}
+@media(max-width:540px){
+ .start-question .primary span {display:none}
+ .start-question .primary {width:38px}
+ .question-links button {font-size:11.5px}
+ .map-menu>.glass {gap:5px}
+}
+@media(max-height:540px){
+ .prompt-area {bottom:6px;max-width:560px}
+ .question-form {height:40px;padding:4px 7px 4px 12px}
+ .question-links {margin:0}
+ .question-links button {padding-block:5px}
+ main .trace-dock {bottom:74px}
+ .map-menu,.camera-menu,main>.lens {top:6px}
+ .next-question .question-form {height:41px}
+ .camera-menu .view-tools {flex-direction:row}
+ .camera-menu .view-tools hr {width:1px;height:19px}
+}
+.cinema-trigger {position:absolute;top:18px;right:64px;width:38px;height:37px;border-radius:11px;z-index:4;color:#c3d7d7}
+.stage .camera-menu .view-tools{flex-direction:row}
+@media(max-width:799px){.cinema-trigger{top:10px;right:55px}}
+@media(max-height:540px){.cinema-trigger{top:6px}}

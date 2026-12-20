@@ -1,3 +1,4 @@
+import { CameraMenu } from './camera-menu'
 import { useScene } from '../hooks/use-scene'
 import { CodeXml, Focus, Plus, Minus, RotateCcw, Tags, Pause, Play, Scan, View } from 'lucide-react'
 import type { Game } from '../hooks/use-playground'
@@ -126,7 +127,7 @@ export function World({ g }: { g: Game }) {
       {g.room.stage ? null : fallback ? (
         <span className="fallback">2D mode · WebGL unavailable</span>
       ) : (
-        <div className="view-tools glass">
+        <CameraMenu>
           <IconButton label="Zoom in (+)" icon={Plus} onClick={() => g.control('in')} />
           <button className="zoom" onClick={() => g.control('fit')} title="Fit to screen">
             {g.zoom}%
@@ -148,7 +149,7 @@ export function World({ g }: { g: Game }) {
           />
           <IconButton label="Hide or show panel" icon={Scan} onClick={() => g.show(!g.panel)} />
           {g.selected && <IconButton label="Focus component" icon={Focus} onClick={() => g.control('focus')} />}
-        </div>
+        </CameraMenu>
       )}
     </>
   )

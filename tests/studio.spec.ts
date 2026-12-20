@@ -15,6 +15,7 @@ test('OpenUI scene and source query follow the cursor and stop at a failed depen
     calls++
     return r.fulfill({ contentType: 'text/plain', body: answer })
   })
+  await page.getByLabel('Open panel').click()
   await page.getByText('Run checkout lab').click()
   await expect(page.getByText('Test the shipping error')).toBeVisible()
   await page.getByLabel('Add item').click()
@@ -49,6 +50,7 @@ test('follow-ups recompose the whole workspace and pressure reacts locally', asy
           : 'root = Studio("Stress test","Demo burst",[w,a,b])\nw = World("flow","web","payment")\na = Capacity(800)\nb = Faults("")',
     })
   })
+  await page.getByLabel('Open panel').click()
   await page.getByText('Run checkout lab').click()
   await expect(page.getByText('Test the shipping error')).toBeVisible()
   await page.getByLabel('Follow up').fill('Now test 800 rps')
@@ -74,7 +76,8 @@ test('private Raft lab elects, replicates, partitions and heals without uploadin
     el.files = d.files
     el.dispatchEvent(new Event('change', { bubbles: true }))
   })
-  await page.getByText('Play Raft lab').click()
+  await expect(page.getByLabel('Ask CodeRoom')).toHaveValue('How does Raft elect a leader?')
+  await page.getByLabel('Ask', { exact: true }).click()
   await page.getByText('Elect #1').click()
   await expect(page.locator('[data-node=v0]')).toContainText('Leader')
   await page.getByText('Append entry').click()

@@ -46,6 +46,7 @@ test('OpenUI streaming, trace, scaling and shared simulation state', async ({ pa
       body: 'root = Board("Checkout path", "Two hops.", [a,b])\na = TracePath("web","payment")\nb = LoadTest("web","payment")',
     }),
   )
+  await page.getByText('More ideas').click()
   await page.getByText('Trace checkout').click()
   await expect(page.locator('.steps')).toHaveText('Frontend → Checkout → Payment')
   await page.getByRole('button', { name: 'Load test · 800/s' }).click()
@@ -61,6 +62,7 @@ test('OpenUI streaming, trace, scaling and shared simulation state', async ({ pa
 })
 test('local OpenUI fallback, help and simulated failure', async ({ page }) => {
   await page.route('**/api/ask', r => r.abort())
+  await page.getByText('More ideas').click()
   await page.getByText('What if Redis fails?').click()
   await expect(page.getByText('Local graph · OpenUI')).toBeVisible()
   await page.getByText('Simulate outage').click()
@@ -88,6 +90,7 @@ test('public repo import and switching back', async ({ page }) => {
   await page.getByText('Build room').click()
   await waitForImport(page)
   await expect(page.locator('.tag')).toHaveCount(3)
+  await page.getByLabel('Open panel').click()
   await expect(page.locator('.stats summary')).toContainText('2 links')
   await page.getByLabel('Import repo').click()
   await page.getByText('GoogleCloudPlatform / microservices-demo').click()

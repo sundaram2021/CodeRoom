@@ -58,7 +58,6 @@
  .trace-dock {bottom:calc(74px + env(safe-area-inset-bottom));width:90%;padding:4px 6px}
  .mission-dock {bottom:calc(18px + env(safe-area-inset-bottom));padding:10px;gap:4px}
  .mission-dock strong {font-size:12px}
- main:has(.trace-dock) .view-tools {bottom:calc(135px + env(safe-area-inset-bottom))}
  .source-tools select {width:100%}
  .code-view .modal {padding:14px}
 }

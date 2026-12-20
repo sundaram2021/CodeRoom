@@ -50,8 +50,7 @@
 .slate {position:absolute;left:24px;top:15px;pointer-events:none;max-width:52%}
 .slate .mono {text-transform:uppercase;color:#8ec5b8;font-size:10.5px;letter-spacing:1px}
 .slate h2 {margin-top:4px;font-size:20px}
-.cinema-tools {display:flex;position:absolute;top:15px;right:16px;padding:4px;z-index:3}
-.cinema-tools button,.deck button:not(.primary) {width:32px;height:31px;color:var(--sub)}
+.stage .view-tools button,.deck button:not(.primary) {width:32px;height:31px;color:var(--sub)}
 .ticker,.console-line {display:flex;align-items:center;gap:9px;color:#cbe6de;font-size:12px}
 .ticker {border:1px solid #bee8e124;position:absolute;bottom:13px;left:50%;transform:translateX(-50%);border-radius:22px;padding:8px 15px;
  background:#102123eb;max-width:94%;width:max-content;pointer-events:none;z-index:2}
@@ -75,9 +74,6 @@
 .source-strip {display:block;text-align:left;border:1px solid var(--line);background:#0a1417;padding:10px 14px;width:33%;min-width:175px;overflow:hidden}
 .source-strip .mono {display:flex;align-items:center;gap:5px;color:var(--accent)}
 .source-strip code {display:block;font:11px/1.65 var(--mono);color:#dac698;white-space:pre;overflow:auto;max-height:62px;margin-top:7px;scrollbar-width:thin}
-.followup {grid-area:2/1/3/2;background:#101d21;border:1px solid var(--line);padding:0 13px;border-radius:12px;margin:12px;align-self:center;height:48px;color:var(--accent)}
-.followup input {cursor:text;font-size:12px;color:white;margin:0 5px}
-.followup button {width:26px;height:28px}
 @media (max-width:1100px){
  .lab-bottom {padding:10px;gap:8px}
  .deck {gap:1px}
@@ -99,12 +95,9 @@
  .source-strip {width:100%;display:flex;gap:12px;justify-content:flex-start;padding:6px 8px}
  .source-strip .mono {white-space:nowrap}
  .source-strip code {margin:0;max-height:26px}
- .followup {order:4;flex:none;align-self:stretch;margin:0 10px 15px}
  .slate {left:10px;top:9px;max-width:40%}
  .slate h2 {font-size:13px;overflow:hidden;max-height:32px}
  .slate .mono {font-size:9px}
- .cinema-tools {right:5px;top:6px}
- .cinema-tools button {width:27px}
  .ticker {font-size:10.5px;bottom:6px;padding:5px 9px}
  .transport {gap:4px}
  .tracks button {min-width:53px;padding:3px}

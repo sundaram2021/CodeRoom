@@ -36,3 +36,9 @@ export function snapshot(
   if (mode === 'simulate') q.set('down', failed.join(','))
   return url.href
 }
+
+export function initialMode(params: URLSearchParams, mission: boolean): Mode {
+  const initial = params.get('mode')
+  if (mission || initial === 'missions') return 'missions'
+  return initial === 'trace' || initial === 'simulate' ? initial : 'explore'
+}

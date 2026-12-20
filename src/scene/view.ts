@@ -8,7 +8,7 @@ export function floorPoint([x, y]: Position) {
   return new T.Vector3(x * Math.cos(angle) + d * Math.sin(angle), 0, d * Math.cos(angle) - x * Math.sin(angle))
 }
 export type Movement = 'in' | 'out' | 'reset' | 'left' | 'right' | 'overhead' | 'focus' | 'fit' | 'follow'
-export function makeView(positions: Record<string, Position>) {
+export function makeView(positions: Record<string, Position>, stage = false) {
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 300)
   let space = bounds(positions)
   const home = floorPoint([space.x, space.y])
@@ -32,8 +32,8 @@ export function makeView(positions: Record<string, Position>) {
     const mini = h < 460
     const left = portrait ? 6 : 24,
       right = portrait ? 6 : 61
-    const top = mini ? 52 : h < 700 ? 72 : 89,
-      bottom = mini ? 79 : portrait ? 177 : h < 700 ? 138 : 161
+    const top = stage ? 55 : mini ? 52 : h < 700 ? 72 : 89,
+      bottom = stage ? 52 : mini ? 79 : portrait ? 177 : h < 700 ? 138 : 161
     const vw = Math.max(100, w - left - right),
       vh = Math.max(100, h - top - bottom)
     const scale = Math.max(space.width / vw, space.height / vh)

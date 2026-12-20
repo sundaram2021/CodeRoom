@@ -1,3 +1,4 @@
+import { parsePull, reviewRoom } from '../lib/review'
 import { useEffect, useRef, useState } from 'react'
 import { boutique } from '../data/boutique'
 import { fromFolder, fromGithub } from '../lib/import-room'
@@ -33,8 +34,10 @@ export function useImport() {
       if (!op.signal.aborted) setProgress(s)
     }
     try {
-      const data =
-        typeof input === 'string'
+      const pull = typeof input === 'string' && parsePull(input)
+      const data = pull
+        ? await reviewRoom(pull, update, op.signal)
+        : typeof input === 'string'
           ? await fromGithub(input, update, op.signal, init ? (initial.get('rev') ?? undefined) : undefined)
           : await fromFolder(input, update, op.signal)
       if (!op.signal.aborted) load(data, init)

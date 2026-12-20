@@ -1,3 +1,4 @@
+import { importedCalls } from './references'
 import { goSymbols } from './go-symbols'
 import { clusters, component } from './files'
 import type { FileInfo, Link, Room } from './types'
@@ -26,12 +27,21 @@ export function analyze(
   if (byFile)
     for (const [index, n] of nodes.entries()) {
       names.set(canonical(clean(n.name)), n.id)
+      if (/(?:^|\/)(main|startup|server|program|[^/]+_server)\./i.test(n.file)) {
+        const parent = n.file
+          .split('/')
+          .slice(0, -1)
+          .reverse()
+          .find(s => /service$/i.test(s))
+        if (parent && !names.has(canonical(parent))) names.set(canonical(parent), n.id)
+      }
       for (const [, c] of (groups[index][1][0].text ?? '').matchAll(
         /(?:^|\s)(?:class|interface|struct)\s+(\w+)/gm,
       ))
         classes.set(c, classes.has(c) ? '' : n.id)
     }
   const symbols = goSymbols(groups, nodes)
+  const calls = importedCalls(groups, nodes)
   const links = new Map<string, Link>()
   const read = new Set<string>()
   function match(ref: string, path: string) {
@@ -61,10 +71,13 @@ export function analyze(
         if (path.endsWith('.go') && /^\s*import\s*\(/.test(line)) goBlock = true
         if (/^\s*\)/.test(line)) goBlock = false
         function add(to: string | undefined, proof: string) {
-          if (!to || to === from || links.has(from + '>' + to)) return
+          if (!to || to === from) return
+          const prior = links.get(from + '>' + to)
+          if (prior && (!/^(Call|Render|Go symbol)/.test(proof) || !prior.proof.startsWith('Import'))) return
           links.set(from + '>' + to, { from, to, path, line: j + 1, proof })
         }
         symbols(path, line, add)
+        calls(path, line, add)
         if (byFile && /\.(?:cs|java|kt)$/.test(path))
           for (const [word] of line.matchAll(/\b[A-Z]\w*\b/g)) add(classes.get(word), 'Type reference · ' + word)
         if (
@@ -95,7 +108,7 @@ export function analyze(
       read.size +
       ' files sampled across ' +
       nodes.length +
-      ' groups. Links inferred from imports, Go symbols and service references. Up to 24 groups and 72 links. Static analysis may miss dynamic calls.',
+      ' groups. Links inferred from calls, imports, Go symbols and service references. Up to 24 groups and 72 links. Static analysis may miss dynamic calls.',
   }
 }
 export function samples(files: FileInfo[], max: number) {

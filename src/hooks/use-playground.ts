@@ -1,9 +1,11 @@
+import { link, type Bookmark } from '../studio/bookmark'
+import { opening } from '../studio/blueprint'
 import { usePlayback } from './use-playback'
 import { useMemo, useState, useRef } from 'react'
 import { impact, longest, route } from '../graph/paths'
 import type { Layers } from './use-layers'
 import { useMissions } from './use-missions'
-import { snapshot } from '../lib/snapshot'
+import { initialMode, snapshot } from '../lib/snapshot'
 import type { Mission } from '../graph/missions'
 import type { Mode } from '../graph/types'
 import { useLoad } from './use-load'
@@ -17,15 +19,8 @@ export function usePlayground(layers: Layers) {
     !room.layer && room.repo === 'GoogleCloudPlatform/microservices-demo' && room.nodes[0]?.id === 'web'
   const suggested = useMemo(() => (sample ? ['web', 'checkout', 'payment'] : longest(room)), [room, sample])
   const missions = useMissions(room, suggested, params, layers.urlKey)
-  const [mode, setMode] = useState<Mode>(
-    missions.active || params.get('mode') === 'missions'
-      ? 'missions'
-      : params.get('mode') === 'trace'
-        ? 'trace'
-        : params.get('mode') === 'simulate'
-          ? 'simulate'
-          : 'explore',
-  )
+  const [mode, setMode] = useState<Mode>(initialMode(params, !!missions.active))
+  const bookmark = useRef<Bookmark | undefined>(undefined)
   const [selected, select] = useState(valid(params.get('node')))
   const [start, setStart] = useState(valid(params.get('from')) || suggested[0])
   const [end, setEnd] = useState(valid(params.get('to')) || suggested.at(-1)!)
@@ -45,7 +40,7 @@ export function usePlayground(layers: Layers) {
   const lens = useState(params.has('lens'))
   const [motion, animate] = useState(true)
   const [labels, label] = useState(true)
-  const [question, ask] = useState('')
+  const [question, ask] = useState(opening(room, params, sample))
   const [spot, setSpot] = useState<{ path: string; line?: number } | null>(null)
   const [zoom, setZoom] = useState(100)
   const view = useRef<{ control: (m: Movement, id?: string) => void } | null>(null)
@@ -134,7 +129,12 @@ export function usePlayground(layers: Layers) {
     ask(text.trim())
     play(false)
   }
-  const share = () => snapshot(layers, mode, selected, start, end, failed, load, mission, tour, lens[0])
+  const share = () =>
+    link(
+      snapshot(layers, mode, selected, start, end, failed, load, mission, tour, lens[0]),
+      room,
+      question ? bookmark.current : undefined,
+    )
   function teach(a: string, b: string, notes: Record<string, string> = {}) {
     trace(a, b)
     setFollow(true)
@@ -185,6 +185,7 @@ export function usePlayground(layers: Layers) {
     toggle,
     choose,
     share,
+    bookmark,
     sample,
     suggested,
     load,

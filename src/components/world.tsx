@@ -85,7 +85,7 @@ export function World({ g }: { g: Game }) {
             }
             onClick={() => g.choose(n.id)}
             onDoubleClick={() => {
-              if (g.mode === 'explore' && !g.room.layer) void g.layers.open(n.id)
+              if (!g.room.stage && g.mode === 'explore' && !g.room.layer) void g.layers.open(n.id)
             }}
             title={n.name + ' · ' + n.language}
           >
@@ -103,7 +103,7 @@ export function World({ g }: { g: Game }) {
           </button>
         ))}
       </div>
-      {available && !fallback && (
+      {!g.room.stage && available && !fallback && (
         <button
           className="glass lens"
           aria-label="Code lens"
@@ -115,7 +115,7 @@ export function World({ g }: { g: Game }) {
           <span>Code lens</span>
         </button>
       )}
-      {fallback ? (
+      {g.room.stage ? null : fallback ? (
         <span className="fallback">2D mode · WebGL unavailable</span>
       ) : (
         <div className="view-tools glass">

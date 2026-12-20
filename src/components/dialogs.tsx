@@ -4,7 +4,7 @@ import type { Importer } from '../hooks/use-import'
 import type { Game } from '../hooks/use-playground'
 import { GithubMark } from './symbol'
 import { IconButton } from './icon-button'
-function Modal({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
+export function Modal({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     ref.current?.showModal()
@@ -33,7 +33,7 @@ export function ImportDialog({ imp }: { imp: Importer }) {
   const [url, setUrl] = useState('')
   return (
     <Modal title="Open a repository" close={imp.close}>
-      <p>Paste a public GitHub link or choose a folder on this device.</p>
+      <p>Paste a public GitHub repo or pull request URL, or open a folder.</p>
       <form
         onSubmit={e => {
           e.preventDefault()
@@ -48,7 +48,7 @@ export function ImportDialog({ imp }: { imp: Importer }) {
             autoFocus
             disabled={!!imp.progress}
             onChange={e => setUrl(e.target.value)}
-            placeholder="github.com/owner/repository"
+            placeholder="GitHub repository or PR URL"
             aria-label="Public repository"
           />
         </label>
@@ -60,7 +60,7 @@ export function ImportDialog({ imp }: { imp: Importer }) {
             </>
           ) : (
             <>
-              Build room <ArrowRight size={16} />
+              {url.includes('/pull/') ? 'Review changes' : 'Build room'} <ArrowRight size={16} />
             </>
           )}
         </button>
@@ -90,6 +90,14 @@ export function ImportDialog({ imp }: { imp: Importer }) {
       <button className="row widget" onClick={imp.reset}>
         <Boxes size={18} />
         GoogleCloudPlatform / microservices-demo
+      </button>
+      <button
+        className="row widget"
+        disabled={!!imp.progress}
+        onClick={() => imp.run('https://github.com/GoogleCloudPlatform/microservices-demo/pull/3592')}
+      >
+        <GitBranch size={16} />
+        Review PR #3592 · Retry cart cleanup
       </button>
       {['CodeRoom', 'distributed-cache'].map(repo => (
         <button

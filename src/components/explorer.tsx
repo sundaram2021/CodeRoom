@@ -1,3 +1,5 @@
+import { supports } from '../studio/blueprint'
+import { Play, GitPullRequest } from 'lucide-react'
 import { DiveButton } from './dive'
 import { Launch } from './missions'
 import { describe } from '../graph/layers'
@@ -30,6 +32,33 @@ export function Explorer({ g }: { g: Game }) {
   return (
     <>
       {!room.layer && !search && <Launch g={g} />}
+      {!search && (
+        <div className="quick">
+          {g.room.review ? (
+            <button onClick={() => g.query('Review this pull request')}>
+              <GitPullRequest size={14} />
+              Review changes
+            </button>
+          ) : (
+            !g.room.layer && (
+              <button
+                onClick={() =>
+                  g.query(
+                    g.sample
+                      ? 'Run the checkout lab and explain PlaceOrder'
+                      : supports(room).raft
+                        ? 'Teach me Raft consensus'
+                        : 'Show a traffic experiment on the busiest path',
+                  )
+                }
+              >
+                <Play size={14} />
+                {g.sample ? 'Run checkout lab' : supports(room).raft ? 'Play Raft lab' : 'Open traffic lab'}
+              </button>
+            )
+          )}
+        </div>
+      )}
       <label className="filter">
         <Search size={15} />
         <input

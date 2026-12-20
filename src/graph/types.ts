@@ -38,6 +38,8 @@ export interface Link {
   line?: number
 }
 export interface Room {
+  review?: import('../lib/review').Review
+  stage?: 'order' | 'raft' | 'path' | 'review' | 'impact' | 'flow' | 'lesson'
   repo: string
   layer?: Layer
   parent?: string

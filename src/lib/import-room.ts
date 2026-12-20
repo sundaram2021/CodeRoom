@@ -55,7 +55,11 @@ export async function fromGithub(value: string, progress: Progress, abort: Abort
     }
   }
   await Promise.all(Array.from({ length: 6 }, worker))
+  signal.throwIfAborted()
+  const read = files.filter(f => f.text !== undefined).length
+  if (completed && !read) throw Error('GitHub source reads failed. Retry or open a local copy.')
   const room = analyze(files, { repo, sha, branch })
+  if (read < completed) room.note += ' ' + (completed - read) + ' source files could not be read.'
   if (data.truncated) room.note += ' GitHub truncated the file tree.'
   return room
 }

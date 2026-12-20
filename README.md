@@ -2,18 +2,34 @@
 
 [![Verify CodeRoom](https://github.com/sundaram2021/CodeRoom/actions/workflows/verify.yml/badge.svg)](https://github.com/sundaram2021/CodeRoom/actions/workflows/verify.yml)
 
-[**Open CodeRoom**](https://coderoom-six.vercel.app) · [Play the checkout mission](https://coderoom-six.vercel.app/?mode=missions&mission=route.web.payment) · [Inspect PlaceOrder](https://coderoom-six.vercel.app/?in=checkout.n0&node=s230&lens=1)
+[**Try CodeRoom**](https://coderoom-six.vercel.app) · [Run checkout](https://coderoom-six.vercel.app/?lab=order) · [Replay a shipping failure](https://coderoom-six.vercel.app/?lab=order&at=3&fail=shipping) · [Follow a call](https://coderoom-six.vercel.app/?in=checkout.n0&node=s230&lens=1)
 
-CodeRoom turns a repository into a 3D map you can play. Start with a service, step into a file and follow a call to the line that connects two functions.
+**Explore a repository by playing through it.** Ask what happens when checkout fails. CodeRoom builds an interactive 3D experiment with a timeline, controls and the source lines behind each step.
 
-[![A 3D map of Online Boutique with 12 custom islands](docs/playground.jpg)](https://coderoom-six.vercel.app)
+[![Checkout stopped after payment at the shipping call](docs/checkout.jpg)](https://coderoom-six.vercel.app/?lab=order&at=3&fail=shipping)
 
 ## Try it in a minute
 
-1. Click **Teach me this repo** in the built-in [Online Boutique](https://github.com/GoogleCloudPlatform/microservices-demo/tree/a90a1c8ae12a847ede134c2c2731e7af721cd437) room. Play the guided tour. The camera follows the route and the sidebar explains each stop alongside its source.
-2. At Checkout, open **Enter component** → **main.go** → **Map functions**. Select **PlaceOrder** and switch on **Code lens**. Click **L252** on the connection to see where Checkout calls `chargeCard`.
-3. Return to the map. Pick **Missions** → **Deliver the order** and rebuild the route yourself. A hint and source clue are available if you get stuck.
-4. In **Trace**, run 800 requests per second. Scale Payment up once and watch the bottleneck move to Checkout. Ask **What if Redis fails?** to see the callers at risk.
+1. Open **Run checkout lab** and press **Place order**. Follow the courier from the storefront to the receipt. Use **Follow camera** or scrub the timeline.
+2. Select **Shipping** under **Inject failure**. Replay checkout. The card has been charged, shipping has failed and the cart is still full. Click the source strip to inspect [the return at line 260](https://github.com/GoogleCloudPlatform/microservices-demo/blob/a90a1c8ae12a847ede134c2c2731e7af721cd437/src/checkoutservice/main.go#L252-L286).
+3. Set recovery to **Simulate refund** and replay. This is a hypothetical change. The pinned revision has no visible reversal in that function.
+4. Ask “Now test 800 requests per second from Frontend to Payment.” Increase Payment capacity and watch the constraint move to Checkout.
+5. Choose **Inspect OpenUI** in the workspace header to see how the validated program connects controls, state and the source query.
+
+## Explore another repository
+
+[![A 3D map of Online Boutique with custom service models](docs/playground.jpg)](https://coderoom-six.vercel.app)
+
+| Try this | What you can do |
+| --- | --- |
+| **Teach me this repo** | Follow a route through real references, inspect source and try a mission for 100 XP. |
+| **What if Redis fails?** | See upstream callers at risk, then reproduce the failure on the map. |
+| Import [distributed-cache](https://github.com/sundaram2021/distributed-cache) and choose **Play Raft lab** | Elect a leader, append entries, partition voters and restore quorum. Check the source alongside the exercise. |
+| Import [Online Boutique PR #3592](https://github.com/GoogleCloudPlatform/microservices-demo/pull/3592) | Switch between merge base and head, read the patch, check inferred dependency changes and review affected callers. |
+| **Pair** | Open a public map and share a private invitation link. Two browsers can select services, trace a request or switch off dependencies together. |
+| **Share** | Replay a snapshot without the original question or another model request. Saved experiment settings include the timeline position, failure, recovery and traffic controls. |
+
+Open **Checkout → Enter component → main.go → Map functions → PlaceOrder → Code lens**. Click **L252** to see where checkout calls `chargeCard`.
 
 [![PlaceOrder surrounded by the functions it calls, with five clickable source lines](docs/functions.jpg)](https://coderoom-six.vercel.app/?in=checkout.n0&node=s230&lens=1)
 
@@ -38,7 +54,9 @@ For a portable version, run `npm run standalone` and open `standalone/coderoom.h
 
 Copy `.env.example` to `.env.local`, set `NEBIUS_OPENUI_API_KEY` and restart Vite for live AI responses. Override `NEBIUS_MODEL` to choose another available Nebius chat model.
 
-Nebius receives your question, selected component, public file paths, node metadata, sampled declaration names and directed links. It composes an OpenUI Lang panel from eleven interactive controls. A tour can include a short teaching note for each stop. The browser attaches the corresponding source location and reads the snippet directly. Source bodies are excluded from the model request. CodeRoom checks each ID and path against the graph before rendering the controls with [OpenUI](https://www.openui.com/docs). The model cannot execute commands or modify the repository.
+Nebius receives the question, public filenames, selected node, sampled declaration names, directed links and a compact description of the previous workspace for follow-ups. The model chooses a scene, tools, teaching notes and optional presets. A validator checks graph membership, reachability and allowed actions, then compiles the result to [OpenUI Lang](https://www.openui.com/docs). OpenUI's reactive fields drive the 3D view, timeline, fault controls, traffic rate and revision. A bound query loads the relevant source directly in the browser. Raw source and patches are excluded from model requests.
+
+An immediately playable local version stays available while Nebius streams. If you start interacting first, **Apply AI update** gives you control over the switch. Temporary provider failures retry once before any tokens reach the client. Interrupted or malformed answers retain local controls with a manual retry. Model output cannot execute code, fetch arbitrary URLs or change the repository.
 
 - **Try a question** like “Teach me how a request gets from Frontend to Redis, then quiz me” or “Give me an impact quiz about Cart.”
 - **Local folders** use the browser only. Source text stays in memory and no model request is made.
@@ -49,7 +67,7 @@ Nebius receives your question, selected component, public file paths, node metad
 
 Select **Import repo** and paste a public GitHub URL or open a local folder. Public imports pin a commit so source links and shared rooms refer to the same revision.
 
-The importer groups paths, samples entry points and infers links from imports, service configuration and Go symbols. It looks at up to 42 source files on GitHub or 200 locally, up to 80,000 characters each. Rooms display up to 24 groups and 72 directed links. Generated code, tests and dependency folders are filtered. A link indicates a source reference, which may be conditional or unused. Dynamic routing and reflection can leave gaps.
+The importer groups paths, samples entry points and infers links from imports, named calls, JSX component uses, service configuration and Go symbols. It looks at up to 42 source files on GitHub or 200 locally, up to 80,000 characters each. Rooms display up to 24 groups and 72 directed links. Generated code, tests and dependency folders are filtered. A link indicates a source reference, which may be conditional or unused. Dynamic routing and reflection can leave gaps.
 
 **File and function maps** show up to 20 source files per component and 24 declarations per file. CodeRoom fetches additional public files on demand. It recognizes common declaration patterns, including Go, JavaScript, TypeScript, Python and C#. A function link matches a call to a unique declaration name in the same file. Names, scope boundaries and type references are inferred, so check the highlighted source for overloads, shadowed names and dynamic calls. Processor height reflects the estimated length of a function.
 
@@ -71,6 +89,14 @@ Trace follows a shortest directed path. The failure lab walks dependencies in re
 
 The scene uses custom Three.js models and a separate canvas for moving packets. It pauses while the tab is hidden and respects reduced motion. Browsers without WebGL fall back to a 2D map.
 
+## What the models mean
+
+- **Execution** follows static reference paths. The six-step checkout exercise models a particular pinned Online Boutique revision, including its return and logging branches. It never executes imported code or processes a real payment.
+- **Traffic** in the generated workspace models a one-second burst. It has finite per-stage buffers, configurable replica counts and illustrative step-two cache hits. Service and queue estimates are teaching aids. The original trace view uses a simpler unbuffered model.
+- **Raft** uses a five-voter teaching model with committed log lengths, majority voting, isolation and follower catch-up. It omits randomized timers, competing candidates and uncommitted entries. Sharing reopens the exercise without the vote history.
+- **PR review** compares up to 100 changed files from GitHub's compare response. The two 3D maps prioritize changed files, then related entry points, up to 24 files each. Patches are capped at 36,000 characters. Missing or unsampled links can change the inferred impact. PR links reopen the latest PR state. Checklists stay in memory.
+- **Pairing** uses a random link capability. Anyone with that link can change the shared view. The endpoint caches only selections, failed node IDs and trace positions for up to 15 minutes in Vercel Runtime Cache or local process memory. The active tab polls about every 1.2 seconds and backs off on errors. Cache eviction can end a session early. Moving to another map disconnects. AI workspaces and missions pause sync.
+
 ## Development
 
 | Command | Checks |
@@ -81,4 +107,4 @@ The scene uses custom Three.js models and a separate canvas for moving packets. 
 | `npx playwright install chromium` | Install the browser for local tests |
 | `npm run e2e` | Production preview in Chromium after a build |
 
-The [graph](src/graph) is independent of rendering. [Models](src/models) define geometry, [scene](src/scene) owns the camera and traffic, and [OpenUI components](src/ai) connect model output to the same controls as the sidebar.
+The [graph](src/graph) is independent of rendering. [Models](src/models) define geometry, [scene](src/scene) owns the camera and traffic, and [the studio](src/studio) validates and renders generated workspaces. [Server functions](api) handle inference and temporary pairing. The original [panel components](src/ai) still render older responses.

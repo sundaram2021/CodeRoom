@@ -1,137 +1,124 @@
-import { useEffect, useState } from 'react'
+import { InspectUI } from '../studio/inspect'
+import { useEffect, useMemo, useRef, Component, type ReactNode } from 'react'
 import { Renderer } from '@openuidev/react-lang'
-import type { Game } from '../hooks/use-playground'
+import { ArrowLeft, RotateCcw, Sparkles } from 'lucide-react'
 import { library } from './library'
+import type { Game } from '../hooks/use-playground'
 import { Controls } from './controls'
-import { outline } from '../graph/outline'
-import { localPlan, parsePlan } from './program'
+import { World } from '../components/world'
+import { compile } from '../studio/composer'
+import { useDesign } from '../studio/use-design'
+import { studioLibrary } from '../studio/library'
+import { Blueprint } from '../studio/use-lab'
+import { sourceTools } from '../studio/evidence'
+import type { Design } from '../studio/blueprint'
 
-const answers = new WeakMap<Game['room'], Map<string, string>>()
-
-export function Answer({ g }: { g: Game }) {
-  const { room, question, selected } = g
-  const [attempt, retry] = useState(0)
-  const teaching =
-    question.startsWith('Teach me this repo. Build a guided tour and a mission from ') && g.suggested.length > 1
-  const [response, set] = useState(() => (teaching ? localPlan(room, question, selected) : ''))
-  const [state, status] = useState('Building controls…')
-  const [reason, explain] = useState('')
-  useEffect(() => {
+function Program({ g, design }: { g: Game; design: Design }) {
+  const provider = useMemo(() => {
     const op = new AbortController()
-    status(teaching ? 'Local preview · Asking Nebius…' : 'Building controls…')
-    const cache = answers.get(room) ?? new Map<string, string>()
-    const key = JSON.stringify([question, selected])
-    const cached = cache.get(key)
-    if (cached) {
-      set(cached)
-      status('Nebius · OpenUI')
-      return
-    }
-    const nodes = room.nodes.map(({ id, name, language, kind, file, description, files, line }) => ({
-      id,
-      name: name.slice(0, 80),
-      language,
-      kind,
-      file: file.slice(0, 160),
-      declarations:
-        room.local || line
-          ? []
-          : outline(room.texts?.get(file) ?? '', file)
-              .slice(0, 5)
-              .map(s => s.name.slice(0, 32)),
-      count: files.length,
-      role: g.sample ? description : undefined,
-      line,
-    }))
-    const edges = room.edges.map(e => [e.from, e.to])
-    async function run() {
-      try {
-        if (room.local || location.protocol === 'file:') throw Error('Local only')
-        const r = await fetch('/api/ask', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            question,
-            selected,
-            nodes,
-            edges,
-            layer: room.layer ?? 'components',
-            itinerary: teaching ? g.suggested : undefined,
-          }),
-          signal: AbortSignal.any([op.signal, AbortSignal.timeout(35000)]),
-        })
-        if (!r.ok || !r.body || !r.headers.get('content-type')?.includes('text/plain'))
-          throw Error(r.status === 429 ? 'Rate limited' : 'Nebius unavailable')
-        const reader = r.body.pipeThrough(new TextDecoderStream()).getReader()
-        let text = '',
-          last = ''
-        while (true) {
-          const { done, value } = await reader.read()
-          if (done) break
-          text += value
-          const plan = parsePlan(
-            text,
-            nodes.map(n => n.id),
-            edges,
-          )
-          if (plan && plan !== last) {
-            last = plan
-            set(plan)
-            status('Nebius · streaming')
-          }
-        }
-        if (!last) throw Error('Invalid model response')
-        if (cache.size >= 12) cache.delete(cache.keys().next().value!)
-        cache.set(key, last)
-        answers.set(room, cache)
-        status('Nebius · OpenUI')
-      } catch (e) {
-        if (op.signal.aborted) return
-        const guide = import.meta.env.ROOM_GUIDE
-        if (guide && room.sha === guide.sha && question === guide.question && g.sample) {
-          const replay = parsePlan(
-            guide.plan,
-            nodes.map(n => n.id),
-            edges,
-          )
-          if (replay) {
-            set(replay)
-            status('Nebius · saved example')
-            return
-          }
-        }
-        explain(
-          e instanceof Error && e.message === 'Rate limited'
-            ? 'Request limit reached. Try again in a minute.'
-            : 'No usable AI response.',
-        )
-        set(localPlan(room, question, selected))
-        status('Local graph · OpenUI')
-      }
-    }
-    void run()
-    return () => op.abort()
-  }, [room, question, selected, attempt])
+    return { op, tools: sourceTools(g.room, design, op.signal) }
+  }, [g.room, design.mode, design.ids.join('.')])
+  useEffect(() => () => provider.op.abort(), [provider])
+  return (
+    <Blueprint.Provider value={design}>
+      <Renderer
+        library={studioLibrary}
+        response={compile(design)}
+        toolProvider={provider.tools}
+        publishObservability={false}
+      />
+    </Blueprint.Provider>
+  )
+}
+class Boundary extends Component<{ children: ReactNode; close: () => void }> {
+  state = { error: false }
+  static getDerivedStateFromError() {
+    return { error: true }
+  }
+  render() {
+    if (this.state.error)
+      return (
+        <div className="modal">
+          <p>Could not display this workspace. Your repository is still open.</p>
+          <button className="secondary" onClick={this.props.close}>
+            Return to map
+          </button>
+        </div>
+      )
+    return this.props.children
+  }
+}
+function Response({ g, prior }: { g: Game; prior: { current: Design | undefined } }) {
+  const { data, state, reason, locked, retry, pending, apply } = useDesign(g, prior.current)
+  useEffect(() => {
+    if (data.design) prior.current = data.design
+  }, [data.design])
+  const close = () => {
+    g.ask('')
+    if (innerWidth < 800) g.show(false)
+  }
   return (
     <div className="answer">
-      <div className="question">{question}</div>
-      <div className="mono" role="status">
-        {state}
+      <div className="studio-bar">
+        <button className="secondary" aria-label="Back to map" onClick={close}>
+          <ArrowLeft size={15} />
+          Map
+        </button>
+        <Sparkles size={15} />
+        <span className="elide">{g.room.review ? 'Review #' + g.room.review.number : g.question}</span>
+        <span role="status" className="mono">
+          {state}
+        </span>
+        {data.design && <InspectUI design={data.design} />}
+        {pending && (
+          <button className="link" onClick={apply}>
+            Apply AI update
+          </button>
+        )}
+        {reason && (
+          <span className="mono problem" title={reason}>
+            {reason}
+          </span>
+        )}
+        {reason && !g.room.local && location.protocol !== 'file:' && (
+          <button className="link" onClick={retry}>
+            <RotateCcw size={12} />
+            Retry AI
+          </button>
+        )}
       </div>
-      {state === 'Local graph · OpenUI' && (
-        <small>
-          {room.local ? 'Private folder mode.' : location.protocol === 'file:' ? 'Offline build.' : reason} Using
-          rule-based graph tools.{' '}
-          {!room.local && location.protocol !== 'file:' && (
-            <button className="link" onClick={() => retry(n => n + 1)}>
-              Retry AI
-            </button>
-          )}
-        </small>
-      )}
-      <Controls.Provider value={g}>
-        {response && <Renderer library={library} response={response} isStreaming={state.includes('streaming')} />}
-      </Controls.Provider>
+      <div
+        className="studio-host"
+        onPointerDownCapture={() => (locked.current = true)}
+        onKeyDownCapture={() => (locked.current = true)}
+      >
+        <Boundary close={close}>
+          <Controls.Provider value={g}>
+            {data.design ? (
+              <Program
+                g={g}
+                design={data.design}
+                key={[data.design.mode, ...data.design.ids, data.design.fault, data.design.rate].join('.')}
+              />
+            ) : (
+              <>
+                <aside className="side">
+                  <div className="side-scroll">
+                    <Renderer library={library} response={data.board!} />
+                  </div>
+                </aside>
+                <main>
+                  <World g={g} />
+                </main>
+              </>
+            )}
+          </Controls.Provider>
+        </Boundary>
+      </div>
     </div>
   )
+}
+export function Answer({ g }: { g: Game }) {
+  const prior = useRef<Design | undefined>(undefined)
+  return <Response key={g.question} g={g} prior={prior} />
 }

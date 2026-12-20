@@ -1,17 +1,15 @@
 import { TourPanel } from './tour'
 import { Missions } from './missions'
-import { Gamepad2, PanelLeftClose, Boxes, Route, FlaskConical, Sparkles, ArrowLeft, Info } from 'lucide-react'
+import { Gamepad2, PanelLeftClose, Boxes, Route, FlaskConical, Info } from 'lucide-react'
 import type { Game } from '../hooks/use-playground'
 import { Explorer, Inspector } from './explorer'
 import { Trace, Simulation } from './lab'
 import { IconButton } from './icon-button'
-import { Answer } from '../ai/answer'
 
 export function Sidebar({ g }: { g: Game }) {
   const n = g.room.nodes.find(n => n.id === g.selected)
-  const [Icon, title] = g.question
-    ? ([Sparkles, 'CodeRoom AI'] as const)
-    : g.mode === 'missions'
+  const [Icon, title] =
+    g.mode === 'missions'
       ? ([Gamepad2, 'Missions'] as const)
       : g.mode === 'trace'
         ? ([Route, g.tour ? 'Guided tour' : 'Trace request'] as const)
@@ -39,15 +37,13 @@ export function Sidebar({ g }: { g: Game }) {
         </div>
       )}
       <div className="panel-title">
-        {g.question ? <IconButton label="Back" icon={ArrowLeft} onClick={() => g.ask('')} /> : <Icon size={18} />}
+        <Icon size={18} />
         {title}
         {!g.question && g.mode === 'explore' && <span>{g.room.nodes.length}</span>}
         <IconButton icon={PanelLeftClose} label="Close panel" onClick={() => g.show(false)} />
       </div>
       <div className="side-scroll" key={g.mode + g.selected + g.question}>
-        {g.question ? (
-          <Answer g={g} />
-        ) : g.mode === 'missions' ? (
+        {g.mode === 'missions' ? (
           <Missions g={g} />
         ) : g.mode === 'trace' ? (
           g.tour ? (

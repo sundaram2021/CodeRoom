@@ -1,3 +1,4 @@
+import { courier } from './courier'
 import { neighborhood } from './neighborhood'
 import { makeLens } from './lens'
 import { projectLabels } from './labels'
@@ -25,11 +26,12 @@ export function renderRoom(
   host.prepend(canvas)
   const scene = new T.Scene()
   const positions = layout(room, portrait)
-  const view = makeView(positions)
+  const view = makeView(positions, !!room.stage)
   lights(scene)
   scene.add(grid())
   const glow = gradient()
   const centers = Object.fromEntries(room.nodes.map(p => [p.id, floorPoint(positions[p.id])]))
+  const actor = room.stage === 'order' ? courier(scene, centers) : undefined
   const meshes: T.Mesh[] = []
   const parts = room.nodes.map((p, index) => {
     const obj = build(p, index, room)
@@ -95,6 +97,7 @@ export function renderRoom(
     frame = 0
     const elapsed = now - prev
     const move = room.edges.length > 0 && animating && !motion.matches && !document.hidden
+    if (actor?.travel(now)) dirty = true
     if (view.travel(now)) dirty = true
     if (dirty || elapsed >= 14) {
       if (move) clock += Math.min(100, elapsed) * 0.001
@@ -109,7 +112,7 @@ export function renderRoom(
       }
       traffic.animate(clock)
     }
-    if (move || view.flying) frame = requestAnimationFrame(draw)
+    if (move || view.flying || actor?.flying) frame = requestAnimationFrame(draw)
   }
   const sizing = new ResizeObserver(resize)
   sizing.observe(host)
@@ -123,6 +126,7 @@ export function renderRoom(
     )
       return
     centers[id].copy(point)
+    actor?.move(id)
     parts.find(p => p.id === id)!.obj.position.copy(point)
     flow.rebuild(id, new Set(parts.filter(p => p.obj.visible).map(p => p.id)))
   }
@@ -134,6 +138,7 @@ export function renderRoom(
       isolated = isolate
       neighbors.change(v, isolated)
       animating = moving
+      actor?.update(v, motion.matches || !moving)
       parts.forEach(({ solids, band, h, aura, id, obj }) => {
         obj.visible = !isolated || v.focus.has(id)
         const active = v.selected === id || v.failed.has(id) || v.weakest === id
@@ -150,7 +155,10 @@ export function renderRoom(
       invalidate()
     },
     control(cmd: Movement, id?: string) {
-      if (cmd === 'reset') neighbors.reset()
+      if (cmd === 'reset') {
+        neighbors.reset()
+        for (const p of parts) actor?.move(p.id)
+      }
       view.control(cmd, id ? centers[id] : undefined, motion.matches || !animating)
       invalidate()
     },

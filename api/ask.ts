@@ -40,6 +40,7 @@ export async function ask(req: IncomingMessage, res: ServerResponse, config: Con
     res.end()
   } catch {
     if (!res.headersSent) res.statusCode = 502
+    else if (!op.signal.aborted) res.write('\n!interrupted')
     res.end()
   }
 }

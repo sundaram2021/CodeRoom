@@ -1,3 +1,6 @@
+import { usePair } from './pair/use-pair'
+import { PairButton } from './pair/pair-dialog'
+import { Answer } from './ai/answer'
 import { createRoot } from 'react-dom/client'
 import { useState } from 'react'
 import {
@@ -33,6 +36,7 @@ import './styles/playground.css'
 import './styles/sidebar.css'
 import './styles/mobile.css'
 import './styles/learn.css'
+import './styles/studio.css'
 
 const modes = [
   ['explore', 'Explore', Box],
@@ -48,6 +52,7 @@ function Workspace({ imp, layers }: { imp: Importer; layers: Layers }) {
   const g = usePlayground(layers)
   const [dialog, open] = useState('')
   useKeys(g)
+  const pair = usePair(g)
   const { room } = g
   return (
     <>
@@ -67,6 +72,7 @@ function Workspace({ imp, layers }: { imp: Importer; layers: Layers }) {
           {room.branch}
         </span>
         <div className="right">
+          <PairButton pair={pair} />
           <IconButton icon={CircleHelp} label="Help & shortcuts" size={18} onClick={() => open('help')} />
           <span className="divider" />
           <button className="secondary" onClick={() => imp.setOpen(true)} aria-label="Import repo">
@@ -92,32 +98,38 @@ function Workspace({ imp, layers }: { imp: Importer; layers: Layers }) {
         </div>
       </header>
       <div className="workspace">
-        {g.panel && <Sidebar g={g} />}
-        <main>
-          {!g.panel && (
-            <IconButton
-              className="glass expand"
-              label="Open panel"
-              icon={PanelLeftOpen}
-              onClick={() => g.show(true)}
-            />
-          )}
-          <nav className="glass">
-            {modes.map(([key, label, Icon]) => (
-              <button key={key} aria-pressed={g.mode === key} onClick={() => g.change(key)}>
-                <Icon size={16} />
-                {label}
-              </button>
-            ))}
-          </nav>
-          <World g={g} />
-          {g.mode === 'missions' && g.missions.active ? <MissionDock g={g} /> : <Prompt g={g} />}
-          {g.mode === 'trace' && !g.question && <TraceDock g={g} />}
-          <div className="hint">
-            <Mouse size={14} />
-            Drag to orbit <span>·</span> Drag a model to move it <span>·</span> Scroll to zoom
-          </div>
-        </main>
+        {g.question ? (
+          <Answer g={g} />
+        ) : (
+          <>
+            {g.panel && <Sidebar g={g} />}
+            <main>
+              {!g.panel && (
+                <IconButton
+                  className="glass expand"
+                  label="Open panel"
+                  icon={PanelLeftOpen}
+                  onClick={() => g.show(true)}
+                />
+              )}
+              <nav className="glass">
+                {modes.map(([key, label, Icon]) => (
+                  <button key={key} aria-pressed={g.mode === key} onClick={() => g.change(key)}>
+                    <Icon size={16} />
+                    {label}
+                  </button>
+                ))}
+              </nav>
+              <World g={g} />
+              {g.mode === 'missions' && g.missions.active ? <MissionDock g={g} /> : <Prompt g={g} />}
+              {g.mode === 'trace' && !g.question && <TraceDock g={g} />}
+              <div className="hint">
+                <Mouse size={14} />
+                Drag to orbit <span>·</span> Drag a model to move it <span>·</span> Scroll to zoom
+              </div>
+            </main>
+          </>
+        )}
       </div>
       {(layers.pending || layers.error) && (
         <button className="layer-status glass" onClick={layers.cancel}>

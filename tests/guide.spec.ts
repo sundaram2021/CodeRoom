@@ -29,6 +29,25 @@ test('a first-time visitor can follow checkout, fail shipping, refund and recove
   await expect(page.locator('.ticker')).toContainText('Completed', { timeout: 19000 })
   expect(calls).toBe(1)
 })
+test('following each traffic suggestion improves delivery until the full burst is served', async ({ page }) => {
+  await page.route('**/api/ask', r => r.abort())
+  await page.goto('/')
+  await page.getByText('More ideas').click()
+  await page.getByText('Find the bottleneck').click()
+  const question = page.getByLabel('Follow up')
+  const result = page.locator('.ticker')
+  await expect(result).toContainText('300 served')
+  for (const [service, served] of [
+    ['Payment', 500],
+    ['Checkout', 600],
+    ['Payment', 800],
+  ] as const) {
+    await expect(question).toHaveValue('What if we scale ' + service + '?')
+    await page.getByLabel('Update workspace').click()
+    await expect(result).toContainText(served + ' served')
+  }
+  await expect(question).toHaveValue('What if traffic doubles?')
+})
 test('suggestions change with selection and preserve an unfinished custom question', async ({ page }) => {
   let sent = 0
   await page.route('**/api/ask', r => {

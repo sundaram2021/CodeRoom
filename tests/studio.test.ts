@@ -64,6 +64,14 @@ test('burst simulation conserves requests through overload, caches and outages',
         assert.equal(v.handled + v.dropped + v.waiting, rate)
       }
 })
+test('capacity suggestions target the stage limiting throughput, accounting for cache hits', () => {
+  const run = (copies: Record<string, number>, cache = 0) =>
+    pressure(room, ['web', 'checkout', 'payment'], 800, copies, '', 100, cache)
+  assert.equal(run({}).weak, 'payment')
+  assert.equal(run({ payment: 2 }).weak, 'checkout')
+  assert.equal(run({ payment: 2 }, 50).weak, 'payment')
+  assert.equal(run({ payment: 3 }, 50).weak, '')
+})
 test('a stale voter cannot win after missing a committed entry', () => {
   const s = transition(transition(transition(start, 'elect', 0), 'toggle', 1), 'append', 0)
   const lost = transition(s, 'toggle', 0)

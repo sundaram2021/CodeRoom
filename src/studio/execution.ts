@@ -136,6 +136,7 @@ export function pressure(
     time += capacity ? (1000 * (1 + queue / 2)) / capacity : 0
     return { node, capacity, served, queue, overloaded: input - hits > served }
   })
-  const weak = stages.find(s => s.overloaded)?.node.id ?? ''
+  // Each overloaded stage reduces the previous stage's output. The last one limits delivery.
+  const weak = stages.findLast(s => s.overloaded)?.node.id ?? ''
   return { stages, handled, waiting, dropped, time: Math.round(time), weak }
 }

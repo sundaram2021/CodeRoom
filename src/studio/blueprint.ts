@@ -98,7 +98,7 @@ export function design(room: Room, mode: Mode, a: string, b: string, question: s
         ? 'Follow static references to the source.'
         : 'Select any stop to see the source behind each connection.',
       lesson: 'Explore the highlighted route, then reconstruct it from memory.',
-      flow: 'Tune a simulated request stream. Watch for the first overloaded service.',
+      flow: 'Tune a simulated request stream. See which service limits completed requests.',
       impact: 'Toggle a dependency to find callers that could be affected.',
       raft: 'Run a five-voter simulation alongside this repository’s Raft code.',
       review: room.review?.title ?? '',

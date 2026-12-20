@@ -1,3 +1,4 @@
+import { githubRead } from './github-read'
 import { analyze, samples } from '../graph/analyze'
 import { usable } from '../graph/files'
 import type { FileInfo, Progress } from '../graph/types'
@@ -12,7 +13,7 @@ export function parseRepo(value: string) {
   return name
 }
 async function api(path: string, signal: AbortSignal) {
-  const r = await fetch('https://api.github.com/repos/' + path, { signal })
+  const r = await githubRead('https://api.github.com/repos/' + path, signal)
   if (!r.ok)
     throw Error(
       r.status === 404
@@ -45,7 +46,7 @@ export async function fromGithub(value: string, progress: Progress, abort: Abort
       const f = batch.shift()!
       const path = f.path.split('/').map(encodeURIComponent).join('/')
       try {
-        const resp = await fetch('https://raw.githubusercontent.com/' + repo + '/' + sha + '/' + path, { signal })
+        const resp = await githubRead('https://raw.githubusercontent.com/' + repo + '/' + sha + '/' + path, signal)
         if (resp.ok) f.text = (await resp.text()).slice(0, 80000)
       } catch {
         signal.throwIfAborted()

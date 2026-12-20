@@ -108,3 +108,19 @@ test('explicit type imports do not create TypeScript request paths', () => {
   assert.equal(r.edges.length, 1)
   assert.equal(r.edges[0].line, 2)
 })
+
+import { githubRead } from '../src/lib/github-read'
+test('GitHub retries a transient read once and respects rate limits and cancellation', async t => {
+  let calls = 0
+  t.mock.method(globalThis, 'fetch', async () => {
+    calls++
+    if (calls === 1) throw new TypeError('Failed to fetch')
+    return new Response('', { status: calls === 2 ? 200 : 429 })
+  })
+  const controller = new AbortController()
+  assert.equal((await githubRead('https://api.github.com', controller.signal)).status, 200)
+  assert.equal((await githubRead('https://api.github.com', controller.signal)).status, 429)
+  controller.abort()
+  await assert.rejects(githubRead('https://api.github.com', controller.signal))
+  assert.equal(calls, 3)
+})

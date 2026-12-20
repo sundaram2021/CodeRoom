@@ -122,3 +122,21 @@ test('code lens isolates the active neighborhood and opens connection evidence',
   await page.getByLabel('Code lens').click()
   await expect(page.locator('.tag:visible')).toHaveCount(12)
 })
+test('teaching answers start locally, survive empty responses and allow explicit retry', async ({ page }) => {
+  await open(page)
+  let calls = 0
+  await page.route('**/api/ask', async r => {
+    expect(r.request().postDataJSON().itinerary).toEqual(['web', 'checkout', 'payment'])
+    calls++
+    await r.fulfill({
+      contentType: 'text/plain',
+      body: calls === 1 ? '' : 'root = Board("Recovered","Guided tour",[a])\na = Tour("web","payment")',
+    })
+  })
+  await page.getByText('Teach me this repo').click()
+  await expect(page.getByText('Play tour')).toBeVisible()
+  await page.getByText('Retry AI').click()
+  await expect(page.getByText('Nebius · OpenUI')).toBeVisible()
+  await expect(page.getByText('Recovered')).toBeVisible()
+  expect(calls).toBe(2)
+})

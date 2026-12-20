@@ -32,10 +32,12 @@ test('server validates input, keeps the token private and reassembles streamed c
       req.end(JSON.stringify(body))
     })
   const text = 'root = Board("Cart", "Read the source", [a])\na = Inspect("cart")'
+  let empty = false
   t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
     assert.equal(url, 'https://api.tokenfactory.nebius.com/v1/chat/completions')
     assert.equal(new Headers(init.headers).get('authorization'), 'Bearer ' + key)
     assert.ok(!String(init.body).includes('sensitive raw file'))
+    if (empty) return new Response('data: {"choices":[{"delta":{"content":""}}]}\n\ndata: [DONE]\n')
     const data = 'data: ' + JSON.stringify({ choices: [{ delta: { content: text } }] }) + '\r\n\r\ndata: [DONE]\n'
     return new Response(
       new ReadableStream({
@@ -63,4 +65,6 @@ test('server validates input, keeps the token private and reassembles streamed c
     ],
   }
   assert.deepEqual(await send(data), [200, text])
+  empty = true
+  assert.deepEqual(await send(data), [502, ''])
 })

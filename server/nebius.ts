@@ -13,6 +13,7 @@ const node = z.object({
 export const request = z.object({
   question: z.string().trim().min(1).max(400),
   layer: z.enum(['files', 'symbols', 'components']).optional(),
+  itinerary: z.array(node.shape.id).min(2).max(24).optional(),
   selected: z.string().max(24),
   nodes: z.array(node).min(1).max(24),
   edges: z.array(z.tuple([node.shape.id, node.shape.id])).max(72),
@@ -24,6 +25,7 @@ a = Connections("nodeId")
 b = Outage("nodeId")
 Choose 1 to 5 controls appropriate to the question. Define each in its own variable after root.
 The layer tells you what the nodes represent. Files and symbols are static references. At the symbols layer line means the declaration line. Never describe files or symbols as network microservices.
+If itinerary is supplied, these are the ordered IDs on a shortest route computed by the app. Use those endpoints for Tour and Challenge. Write at most one short sentence for each of the first six stops.
 For "teach", "guided tour" or onboarding, prefer Tour and Challenge for the same reachable endpoints and Dive for an important stop. For a mission or quiz alone offer Challenge or ImpactQuiz. Never reveal a quiz answer in the summary. For questions about files or functions prefer Dive.
 Available components:
 Tour("id","id",["id|Teaching note","id|Teaching note"]) guided tour of a shortest directed path with source links. Provide one concise note per stop including intermediate nodes. Use each actual ID before |. Teach what the stop does and how it relates to the next stop based on supplied metadata. No invented code.
@@ -54,7 +56,7 @@ export async function* generate(config: Config, data: z.infer<typeof request>, s
     body: JSON.stringify({
       model: config.NEBIUS_MODEL || 'deepseek-ai/DeepSeek-V4.1-Flash-1017',
       stream: true,
-      max_tokens: 1250,
+      max_tokens: 2600,
       temperature: 0.15,
       messages: [
         { role: 'system', content: prompt },
@@ -65,6 +67,7 @@ export async function* generate(config: Config, data: z.infer<typeof request>, s
   if (!response.ok || !response.body) throw Error('Nebius returned HTTP ' + response.status)
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
   let buffer = ''
+  let sent = false
   try {
     while (true) {
       const { value, done } = await reader.read()
@@ -74,11 +77,21 @@ export async function* generate(config: Config, data: z.infer<typeof request>, s
       for (const line of lines) {
         if (!line.startsWith('data:')) continue
         const chunk = line.slice(5).trim()
-        if (chunk === '[DONE]') return
+        if (chunk === '[DONE]') {
+          if (!sent) throw Error('Empty model response')
+          return
+        }
         const text = JSON.parse(chunk).choices?.[0]?.delta?.content
-        if (typeof text === 'string' && text) yield text
+        if (typeof text === 'string' && text) {
+          if (!sent && !text.trim()) continue
+          sent = true
+          yield text
+        }
       }
-      if (done) return
+      if (done) {
+        if (!sent) throw Error('No response content')
+        return
+      }
     }
   } finally {
     await reader.cancel()

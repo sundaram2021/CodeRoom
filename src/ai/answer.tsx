@@ -10,10 +10,15 @@ const answers = new WeakMap<Game['room'], Map<string, string>>()
 
 export function Answer({ g }: { g: Game }) {
   const { room, question, selected } = g
-  const [response, set] = useState('')
+  const [attempt, retry] = useState(0)
+  const teaching =
+    question.startsWith('Teach me this repo. Build a guided tour and a mission from ') && g.suggested.length > 1
+  const [response, set] = useState(() => (teaching ? localPlan(room, question, selected) : ''))
   const [state, status] = useState('Building controls…')
+  const [reason, explain] = useState('')
   useEffect(() => {
     const op = new AbortController()
+    status(teaching ? 'Local preview · Asking Nebius…' : 'Building controls…')
     const cache = answers.get(room) ?? new Map<string, string>()
     const key = JSON.stringify([question, selected])
     const cached = cache.get(key)
@@ -45,7 +50,14 @@ export function Answer({ g }: { g: Game }) {
         const r = await fetch('/api/ask', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ question, selected, nodes, edges, layer: room.layer ?? 'components' }),
+          body: JSON.stringify({
+            question,
+            selected,
+            nodes,
+            edges,
+            layer: room.layer ?? 'components',
+            itinerary: teaching ? g.suggested : undefined,
+          }),
           signal: AbortSignal.any([op.signal, AbortSignal.timeout(35000)]),
         })
         if (!r.ok || !r.body || !r.headers.get('content-type')?.includes('text/plain'))
@@ -88,21 +100,34 @@ export function Answer({ g }: { g: Game }) {
             return
           }
         }
+        explain(
+          e instanceof Error && e.message === 'Rate limited'
+            ? 'Request limit reached. Try again in a minute.'
+            : 'No usable AI response.',
+        )
         set(localPlan(room, question, selected))
         status('Local graph · OpenUI')
       }
     }
     void run()
     return () => op.abort()
-  }, [room, question, selected])
+  }, [room, question, selected, attempt])
   return (
     <div className="answer">
       <div className="question">{question}</div>
       <div className="mono" role="status">
         {state}
       </div>
-      {state.startsWith('Local') && (
-        <small>{room.local ? 'Private folder mode.' : 'Nebius offline.'} Using rule-based graph tools.</small>
+      {state === 'Local graph · OpenUI' && (
+        <small>
+          {room.local ? 'Private folder mode.' : location.protocol === 'file:' ? 'Offline build.' : reason} Using
+          rule-based graph tools.{' '}
+          {!room.local && location.protocol !== 'file:' && (
+            <button className="link" onClick={() => retry(n => n + 1)}>
+              Retry AI
+            </button>
+          )}
+        </small>
       )}
       <Controls.Provider value={g}>
         {response && <Renderer library={library} response={response} isStreaming={state.includes('streaming')} />}

@@ -1,3 +1,4 @@
+import { checkClip } from './recording'
 import { test, expect } from '@playwright/test'
 
 test('mobile comparison stays local until the visitor chooses to start a camera', async ({ page }) => {
@@ -22,7 +23,7 @@ test('mobile comparison stays local until the visitor chooses to start a camera'
 })
 
 test('camera, real depth worker, generated OpenUI adjustments, export and release', async ({ page }) => {
-  test.setTimeout(155000)
+  test.setTimeout(220000)
   await page.setViewportSize({ width: 400, height: 550 })
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await page.addInitScript(() => {
@@ -33,10 +34,11 @@ test('camera, real depth worker, generated OpenUI adjustments, export and releas
       const photo = new Image()
       photo.src = '/studio.jpg'
       await photo.decode()
-      const paint = () => canvas.getContext('2d')!.drawImage(photo, 0, 0, 480, 360)
+      const paint = () =>
+        canvas.getContext('2d')!.drawImage(photo, -56 + 55 * Math.sin(performance.now() / 390), -30, 600, 450)
       paint()
-      const timer = setInterval(paint, 150)
-      const stream = canvas.captureStream(8)
+      const timer = setInterval(paint, 1000 / 30)
+      const stream = canvas.captureStream(30)
       const track = stream.getVideoTracks()[0]
       const release = track.stop.bind(track)
       track.stop = () => {
@@ -63,6 +65,7 @@ test('camera, real depth worker, generated OpenUI adjustments, export and releas
   await page.goto('/')
   await button('Open camera').click()
   await page.locator('[data-depth=ready]').waitFor({ timeout: 98000 })
+  await checkClip(page)
   await button('Lenses').click()
   await button('Comic').click()
   await button('Adjust').click()

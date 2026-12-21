@@ -22,7 +22,7 @@ In settings you can mirror the view, show a composition grid or enable face and 
 | --- | --- |
 | [Capture](src/capture) | Browser media streams, camera switching, optional microphone, snapshots and video recording |
 | [Depth](src/depth) | The quantized Depth Anything V2 Small network runs in an ONNX Runtime Web worker. Inference samples one frame at a time at a resolution chosen for the device. |
-| [Surface](src/lens) | Three.js reconstructs geometry along camera rays. Lighting uses estimated surface normals. New color frames can arrive between depth estimates. Large luminance changes reduce the influence of older geometry. |
+| [Surface](src/lens) | Three.js reconstructs geometry along camera rays. Lighting uses estimated surface normals. On software-only WebGL, Natural and Portrait calculate the surface lighting on the CPU and reuse it across camera frames. New color frames can arrive between depth estimates. Large luminance changes reduce the influence of older geometry. |
 | [Tracking](src/tracking) | Optional MediaPipe face and hand landmarks run in a separate worker. |
 | [OpenUI](src/director) | OpenUI Lang renders the lens selector, lens-specific sliders and generated Director and Look components. These controls drive the actual WebGL uniforms. |
 | [Nebius](server/vision) | A vision model inspects a still, describes the light and framing and generates a bounded OpenUI program. Both client and server validate components, style names, values and text. |
@@ -56,7 +56,7 @@ npx playwright install chromium
 npm run e2e
 ```
 
-The browser suite exercises camera permission handling, an image-backed media stream, the real local depth worker, OpenUI, capture and cleanup. On trusted main, CI also checks a generated image with a hidden color and shape against Nebius when the secret is configured.
+The browser suite exercises camera permission handling, an image-backed media stream, the real local depth worker, OpenUI, recorded video playback, capture and cleanup. On trusted main, CI also checks a generated image with a hidden color and shape against Nebius when the secret is configured.
 
 ## Assets
 

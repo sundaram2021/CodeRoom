@@ -10,7 +10,7 @@ export type DepthFrame = {
 }
 
 type Status = (state: 'loading' | 'ready' | 'error', detail?: string) => void
-type Reply = { loaded?: boolean; error?: string; frame?: DepthFrame }
+type Reply = { progress?: string; loaded?: boolean; error?: string; frame?: DepthFrame }
 
 export function startDepth(video: HTMLVideoElement, receive: (frame: DepthFrame) => void, status: Status) {
   const canvas = document.createElement('canvas')
@@ -60,11 +60,15 @@ export function startDepth(video: HTMLVideoElement, receive: (frame: DepthFrame)
     }
   }
 
-  function onReply({ data: { frame, error, loaded } }: MessageEvent<Reply>) {
+  function onReply({ data: { frame, error, loaded, progress } }: MessageEvent<Reply>) {
     if (stopped) return
+    if (progress) return status('loading', progress)
     clearTimeout(watchdog)
     if (error) return fail(error)
-    if (loaded) return sample()
+    if (loaded) {
+      status('loading', 'Estimating the first frame')
+      return sample()
+    }
     if (!frame) return fail('No depth estimates received.')
     if (!ready) {
       ready = true
@@ -80,7 +84,7 @@ export function startDepth(video: HTMLVideoElement, receive: (frame: DepthFrame)
     // Never queue frames behind inference. Ignore captures taken before a device rotation.
     const size = patchSize(video.videoWidth, video.videoHeight, Math.max(frame.width, frame.height))
     if (!document.hidden && frame.width === size.width && frame.height === size.height) receive(frame)
-    if (!stopped) timer = window.setTimeout(sample, Math.max(18, 100 - time))
+    if (!stopped) timer = window.setTimeout(sample, Math.max(18, 100 - time, Math.min(340, time * 0.2)))
   }
 
   status('loading')

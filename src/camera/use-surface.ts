@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import type { DepthFrame } from '../depth/live-depth'
-import type { LensSettings, createLens } from '../lens/live-lens'
+import type { createView } from '../lens/device'
+import type { LensSettings } from '../lens/live-lens'
 
 export function useSurface(
   canvas: RefObject<HTMLCanvasElement | null>,
@@ -10,6 +11,7 @@ export function useSurface(
   const current = useRef(settings)
   current.current = settings
   const [depth, change] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [phase, show] = useState('')
   const [slow, setSlow] = useState(false)
   const [reason, explain] = useState('')
   const [attempt, bump] = useState(0)
@@ -17,6 +19,7 @@ export function useSurface(
     change('loading')
     explain('')
     setSlow(false)
+    show('Starting camera')
     const element = canvas.current
     if (!video || !element) return
     let stopped = false,
@@ -24,7 +27,7 @@ export function useSurface(
       lost = false,
       delayed = false,
       seen = 0
-    let lens: ReturnType<typeof createLens> | undefined,
+    let lens: ReturnType<typeof createView> | undefined,
       frame: DepthFrame | undefined,
       end: (() => void) | undefined
     function fail(message: string) {
@@ -55,30 +58,31 @@ export function useSurface(
       raf = requestAnimationFrame(draw)
     }
     async function connect() {
-      const [{ createLens }, { startDepth }] = await Promise.all([
-        import('../lens/live-lens'),
-        import('../depth/live-depth'),
-      ])
+      const renderer = import('../lens/device')
+      const { startDepth } = await import('../depth/live-depth')
       if (stopped) return
-      lens = createLens(element!, video!, value => {
-        lost = value
-        if (value) {
-          cancelAnimationFrame(raf)
-          fail('The graphics context was interrupted.')
-        } else if (!stopped) bump(a => a + 1)
-      })
       end = startDepth(
         video!,
         next => {
           frame = next
         },
         (status, detail) => {
+          if (status === 'loading') show(detail || 'Loading on-device model')
           if (status === 'error') {
             cancelAnimationFrame(raf)
             fail(detail ?? 'Depth unavailable.')
           }
         },
       )
+      const { createView } = await renderer
+      if (stopped) return
+      lens = createView(element!, video!, value => {
+        lost = value
+        if (value) {
+          cancelAnimationFrame(raf)
+          fail('The graphics context was interrupted.')
+        } else if (!stopped) bump(a => a + 1)
+      })
       draw()
     }
     connect().catch(() => fail('Could not start 3D. Enable WebGL 2 and check your connection.'))
@@ -89,5 +93,5 @@ export function useSurface(
       lens?.dispose()
     }
   }, [video, canvas, attempt])
-  return { depth, slow, reason, retry: () => bump(n => n + 1) }
+  return { depth, slow, phase, reason, retry: () => bump(n => n + 1) }
 }

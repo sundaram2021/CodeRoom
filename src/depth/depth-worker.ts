@@ -19,6 +19,7 @@ async function init() {
       return response.arrayBuffer()
     }),
   ])
+  self.postMessage({progress:'Preparing depth engine'})
   ort.env.wasm.wasmBinary = binary
   const session = await ort.InferenceSession.create(model, { executionProviders: ['wasm'] })
   self.onmessage = async ({ data: { rgba, width, height, timestamp } }: MessageEvent<Capture>) => {

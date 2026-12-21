@@ -1,3 +1,4 @@
+import { sceneCheck } from './motion'
 import { drawTracking } from './overlay'
 import { pinchDetector } from './pinch'
 import type { Mesh, Signal } from './protocol'
@@ -14,6 +15,8 @@ export function startTracking(video: HTMLVideoElement, canvas: HTMLCanvasElement
   const { onStatus, mirror } = options
   const pinch = pinchDetector(options.onPinch)
   let worker: Worker | undefined
+  const scene = sceneCheck()
+  let delayed = false
   let mesh: Mesh | undefined
   let timer = 0,
     watchdog = 0,
@@ -46,7 +49,7 @@ export function startTracking(video: HTMLVideoElement, canvas: HTMLCanvasElement
     }
     last = video.currentTime
     const time = performance.now()
-    const scale = Math.min(1, 512 / Math.max(video.videoWidth, video.videoHeight))
+    const scale = Math.min(1, (delayed ? 336 : 480) / Math.max(video.videoWidth, video.videoHeight))
     try {
       watchdog = window.setTimeout(fail, 15000)
       const bitmap = await createImageBitmap(video, {
@@ -55,6 +58,7 @@ export function startTracking(video: HTMLVideoElement, canvas: HTMLCanvasElement
         resizeQuality: 'low',
       })
       if (closed) return bitmap.close()
+      if (delayed) scene.remember(bitmap)
       worker.postMessage({ bitmap, time }, [bitmap])
     } catch {
       fail()
@@ -72,12 +76,14 @@ export function startTracking(video: HTMLVideoElement, canvas: HTMLCanvasElement
       return
     }
     const age = performance.now() - data.frame.time
-    if (mesh && !document.hidden && age < 400) {
+    const steady = delayed && age < 4000 && age >= 400 && !document.hidden && scene.matches(video)
+    delayed = age > 250
+    if (mesh && !document.hidden && (age < 400 || steady)) {
       window.clearTimeout(clear)
       drawTracking(ctx, mesh, data.frame, mirror, pinch)
-      clear = window.setTimeout(erase, 400)
+      clear = window.setTimeout(erase, steady ? 850 : 400)
     }
-    timer = window.setTimeout(capture, Math.max(0, 50 - age))
+    timer = window.setTimeout(capture, Math.max(15, 65 - age))
   }
 
   onStatus('loading')

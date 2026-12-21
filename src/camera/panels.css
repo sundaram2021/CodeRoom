@@ -26,11 +26,14 @@
 .lenses .look[aria-pressed=true]{color:var(--mint);border-color:var(--mint);background:#a1ffdc12}
 .lenses .look i{aspect-ratio:1.56;width:100%}
 .lenses .look svg,.lenses .look small{display:none}
-.look.portrait i{filter:contrast(1.15) saturate(1.25)}
-.look.clay i{filter:grayscale(1) sepia(.9)}
-.look.voxel i{image-rendering:pixelated}
-.look.toon i{filter:contrast(1.6) saturate(2)}
-.look.points i{background-image:radial-gradient(transparent 1px,#091716 1.25px),url(/studio.jpg);background-size:4px 4px,cover}
+.look i{background-image:url(/lenses.webp);background-repeat:no-repeat;background-size:600% 100%}
+.look.natural i{background-position:0 0}
+.look.portrait i{background-position:20% 0}
+.look.clay i{background-position:40% 0}
+.look.toon i{background-position:60% 0}
+.look.voxel i{background-position:80% 0}
+.look.points i{background-position:100% 0}
+.ai-looks .look i{aspect-ratio:1.6;width:62px}
 .director-result strong{font-weight:560;line-height:1.45}
 .ai-looks{margin-bottom:22px}
 .tune-title{font-weight:530;color:var(--mint);background:#fff1;border-radius:12px;padding:0 4px 0 14px;margin-bottom:18px}

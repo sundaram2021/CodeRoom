@@ -8,7 +8,7 @@
 .camera-header,.utilities,.live-status,.live-status span,.mode,.tools,.camera-dock{display:flex;align-items:center;gap:10px}
 .camera-header{position:absolute;inset:0 0 auto;padding:calc(18px + env(safe-area-inset-top)) var(--side) 45px;z-index:2;background:linear-gradient(#0007,transparent)}
 .utilities{margin-left:auto}
-.live-status,.mini-info,.notice{background:#0b0e0dc9;border-radius:99px;backdrop-filter:blur(14px);padding:11px 16px}
+.live-status,.mini-info,.notice{background:#0b0e0ddc;border-radius:99px;padding:11px 16px}
 .live-status span{font:500 12px var(--mono);letter-spacing:1px;color:var(--mint);gap:8px}
 .live-status i{background:currentColor;border-radius:50%;height:7px;width:7px}
 .live-status b{font-size:13px;font-weight:480;padding-left:11px;border-left:1px solid #fff4}
@@ -17,7 +17,7 @@
 .camera-dock>*{pointer-events:auto}
 .mini-info,.notice{font-size:12px;text-align:center;max-width:92%;line-height:1.6}
 .notice button{color:var(--mint)}
-.mode,.tools{border:1px solid #fff2;background:#0c1110d9;border-radius:100px;backdrop-filter:blur(22px);box-shadow:0 6px 25px #0002}
+.mode,.tools{border:1px solid #fff2;background:#0c1110e8;border-radius:100px;box-shadow:0 6px 25px #0002}
 .mode{padding:4px;gap:0}
 .mode button{border-radius:60px;min-height:33px;padding:0 16px;gap:6px;font-size:13px;font-weight:540}
 .mode svg{width:16px;height:16px}
@@ -51,3 +51,5 @@
  .shutter{width:53px;margin:2px}.mode button{font-size:0;padding:4px 9px;gap:0}
  .notice,.mini-info{position:absolute;bottom:5%;right:160px;width:200px}
 }
+.finder .round{backdrop-filter:none;background-color:#111713d9}
+.boot small{font:12px var(--mono);color:var(--mint)}

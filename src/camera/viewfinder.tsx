@@ -156,7 +156,8 @@ export function Viewfinder({ s }: { s: Studio }) {
             <>
               <LoaderCircle className="spin" />
               <h2>Building your 3D view</h2>
-              <p>Keep the camera steady. The first load downloads the depth model to this device.</p>
+              <p>Keep the camera steady. Your first session downloads a depth model to your device.</p>
+              <small>{surface.phase}</small>
             </>
           )}
         </div>

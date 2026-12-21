@@ -31,7 +31,12 @@ export type LensSettings = {
   exposure?: number
 }
 
-export function createLens(canvas: HTMLCanvasElement, video: HTMLVideoElement, onLost?: (lost: boolean) => void) {
+export function createLens(
+  canvas: HTMLCanvasElement,
+  video: HTMLVideoElement,
+  onLost?: (lost: boolean) => void,
+  bounds = canvas,
+) {
   const renderer = new WebGLRenderer({ canvas, alpha: false, preserveDrawingBuffer: true })
   // Draw order is explicit. The point positions exist only on the GPU.
   renderer.sortObjects = false
@@ -122,8 +127,8 @@ export function createLens(canvas: HTMLCanvasElement, video: HTMLVideoElement, o
       uniforms.cameraImage.value = cameraTexture(video)
       frameSize.set(vw, vh)
     }
-    const w = canvas.clientWidth || vw,
-      h = canvas.clientHeight || vh
+    const w = bounds.clientWidth || vw,
+      h = bounds.clientHeight || vh
     const [width, height] = bufferSize(w, h, software)
     if (width !== resolution.x || height !== resolution.y) {
       renderer.setSize(width, height, false)
@@ -136,7 +141,7 @@ export function createLens(canvas: HTMLCanvasElement, video: HTMLVideoElement, o
   }
   function draw(settings: LensSettings, frame?: DepthFrame | null) {
     if (disposed || lost || !video.videoWidth || !video.videoHeight || video.readyState < 2) return
-    if(!budget.available())return
+    if (!budget.available()) return
     size(!!settings.mirror)
     uniforms.depthImage.value = depth.update(frame)
     const age = frame ? performance.now() - frame.timestamp : Infinity
@@ -144,7 +149,7 @@ export function createLens(canvas: HTMLCanvasElement, video: HTMLVideoElement, o
     if (!changed(uniforms.cameraImage.value, resolution, settings, frame?.timestamp ?? -1, trust)) return
     const mode = styles.indexOf(settings.style)
     uniforms.style.value = mode
-    uniforms.freshness.value = Math.max(.002,trust)
+    uniforms.freshness.value = Math.max(0.002, trust)
     uniforms.useGuide.value = !!frame?.luma
     sampleStep.set(1.25 / (frame?.width || 1), 1.25 / (frame?.height || 1))
     uniforms.relief.value = settings.relief ?? 0.7
@@ -167,6 +172,7 @@ export function createLens(canvas: HTMLCanvasElement, video: HTMLVideoElement, o
     }
     renderer.render(scene, camera)
     budget.commit()
+    return true
   }
   function release() {
     budget.clear()

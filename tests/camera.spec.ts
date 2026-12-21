@@ -81,6 +81,7 @@ test('camera, real depth worker, generated OpenUI adjustments, export and releas
   await button('Adjust').click()
   await expect(slider).toHaveValue('31')
   await button('Close panel').click()
+  await button('Photo').click()
   await button('Take photo').click()
   await expect(button('Download')).toBeVisible({ timeout: 15000 })
   await button('Done').click()

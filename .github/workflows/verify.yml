@@ -32,6 +32,7 @@ jobs:
         run: |
           if [ -n "$NEBIUS_OPENUI_API_KEY" ]; then
             node --import tsx scripts/nebius-smoke.ts
+            node --import tsx scripts/vision-smoke.ts
           else
             echo "::notice::Skipping live test because no key is configured."
           fi

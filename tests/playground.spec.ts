@@ -15,7 +15,7 @@ async function waitForImport(page: Page) {
 
 test.beforeEach(async ({ page }) => {
   page.on('pageerror', e => console.error('App error', e.message))
-  await page.goto('/')
+  await page.goto('/explorer.html')
   await expect(page.locator('.scene canvas').first()).toBeVisible({ timeout: 15000 })
   await expect(page.locator('.tag:visible')).toHaveCount(12)
 })

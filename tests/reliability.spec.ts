@@ -8,7 +8,7 @@ test('native OpenUI actions, source lookup, program inspection and a private rep
     calls++
     return r.fulfill({ contentType: 'text/plain', body: program })
   })
-  await page.goto('/?lab=order')
+  await page.goto('/explorer.html?lab=order')
   await page.getByText('Break shipping').click()
   await expect(page.locator('.ticker')).toContainText('Charged, shipping failed')
   await page.getByLabel('Inspect OpenUI').click()
@@ -33,7 +33,7 @@ test('late streamed response cannot replace a lab after the first interaction', 
     await barrier
     await r.fulfill({ contentType: 'text/plain', body: program })
   })
-  await page.goto('/?lab=order')
+  await page.goto('/explorer.html?lab=order')
   await page.getByLabel('Add item').click()
   unblock()
   await expect(page.getByText('Apply AI update')).toBeVisible()
@@ -50,7 +50,7 @@ test('incomplete stream falls back, retry recovers and never sends source bodies
     calls++
     await r.fulfill({ contentType: 'text/plain', body: calls === 1 ? program + '\n!interrupted' : program })
   })
-  await page.goto('/?lab=order')
+  await page.goto('/explorer.html?lab=order')
   await expect(page.getByText('Response interrupted.')).toBeVisible()
   await page.getByText('Retry AI').click()
   await expect(page.getByText('Nebius · OpenUI')).toBeVisible()
@@ -89,7 +89,7 @@ test('review swaps the base and head, highlights the patch and covers caller ris
           : 'export {}',
     })
   })
-  await page.goto('/')
+  await page.goto('/explorer.html')
   await page.getByLabel('Import repo').click()
   await page.getByLabel('Public repository').fill('https://github.com/demo/app/pull/15')
   await page.getByText('Review changes').click()

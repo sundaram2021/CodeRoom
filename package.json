@@ -1,7 +1,7 @@
 {
   "name": "coderoom",
   "version": "1.0.0",
-  "description": "An interactive 3D playground for exploring code architecture.",
+  "description": "Live textured 3D camera with on-device depth and OpenUI lens controls",
   "scripts": {
     "test": "node --import tsx --test tests/*.test.ts",
     "dev": "vite",
@@ -9,15 +9,19 @@
     "preview": "vite preview",
     "e2e": "playwright test",
     "check": "node scripts/check-files.mjs",
-    "standalone": "node scripts/standalone.mjs"
+    "standalone": "node scripts/standalone.mjs",
+    "predev": "node scripts/models.mjs",
+    "prebuild": "node scripts/models.mjs"
   },
   "type": "module",
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",
     "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@mediapipe/tasks-vision": "^1.5.0",
     "@openuidev/react-lang": "^1.3.1",
     "@vercel/functions": "^4.0.5",
     "lucide-react": "^1.94.0",
+    "onnxruntime-web": "^1.31.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0",

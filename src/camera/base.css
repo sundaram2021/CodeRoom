@@ -1,0 +1,23 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#0b0e0d;--mint:#a1ffdc;--muted:#a5b0ac;--line:#ffffff20;--mono:'IBM Plex Mono',monospace;font:15px 'Inter Variable',Arial,sans-serif;color:#f4f7f5;-webkit-font-smoothing:antialiased}
+body{min-width:300px}
+button,select,input{font:inherit}
+button,summary,input[type=range],select{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{border:none;color:inherit;background:none;padding:0;display:inline-flex;gap:9px;align-items:center;justify-content:center;transition:background .15s,color .15s,transform .15s}
+button:disabled{cursor:default;opacity:.45}
+button:not(:disabled):active{transform:scale(.965)}
+:focus-visible{outline:2px solid var(--mint);outline-offset:4px}
+h1,h2,h3,p{margin:0}
+svg{flex-shrink:0;width:20px;height:20px;stroke-width:1.75}
+.action,.round,.plain{font-weight:560;border-radius:999px;min-height:44px}
+.action{background:var(--mint);color:#0b211a;padding:0 23px;font-weight:640;letter-spacing:-.3px}
+.round{width:44px;background:#131715ad;backdrop-filter:blur(18px);border:1px solid #ffffff2b;flex-shrink:0}
+.plain{font-size:14px;padding:0 12px}
+button[aria-pressed=true].round{color:var(--mint)}
+@media(hover:hover){
+ .action:enabled:hover{background:#c0ffea}
+ .plain:hover,.round:enabled:hover,.look:hover,.tools>button:not(.shutter):hover{background-color:#ffffff25}
+}
+.spin{animation:spin 1.3s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}

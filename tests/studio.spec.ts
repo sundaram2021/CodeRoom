@@ -6,7 +6,7 @@ const answer =
   'root = Studio("Test the shipping error","Follow the source",[a,b,c])\na = World("order","web","payment")\nb = Basket()\nc = Faults("shipping")'
 async function start(p: Page) {
   await p.route('https://raw.githubusercontent.com/**', r => r.fulfill({ body: source }))
-  await p.goto('/')
+  await p.goto('/explorer.html')
 }
 test('OpenUI scene and source query follow the cursor and stop at a failed dependency', async ({ page }) => {
   await start(page)
@@ -66,7 +66,7 @@ test('follow-ups recompose the whole workspace and pressure reacts locally', asy
 test('private Raft lab elects, replicates, partitions and heals without uploading code', async ({ page }) => {
   const urls: string[] = []
   page.on('request', r => urls.push(r.url()))
-  await page.goto('/')
+  await page.goto('/explorer.html')
   await page.getByLabel('Import repo').click()
   await page.locator('input[type=file]').evaluate((el: HTMLInputElement) => {
     const file = new File(['package consensus\nfunc OpenRaftServer() {}'], 'raft.go')
@@ -115,7 +115,7 @@ test('two peers use one invitation and synchronize in both directions', async ({
   const a = await browser.newPage(),
     b = await browser.newPage()
   try {
-    await a.goto('/')
+    await a.goto('/explorer.html')
     await a.getByLabel('Pair exploration').click()
     await a.getByText('Create invitation').click()
     const output = a.getByLabel('Pairing output')

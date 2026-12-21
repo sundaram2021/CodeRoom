@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 const source = ['package main', 'func PlaceOrder() {', ' chargeCard()', '}', 'func chargeCard() {}'].join('\n')
 async function open(page: Page) {
   await page.route('https://raw.githubusercontent.com/**', r => r.fulfill({ body: source }))
-  await page.goto('/')
+  await page.goto('/explorer.html')
   await expect(page.locator('.tag:visible')).toHaveCount(12, { timeout: 15000 })
 }
 test('enter a component, inspect calls, search, jump and restore the shared function', async ({ page }) => {
